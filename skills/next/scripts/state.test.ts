@@ -196,6 +196,8 @@ test("report: goals.md without a state file is a fresh start", () => {
     base: "main",
     tasks: { done: 0, remaining: 0, next_id: null, next_file: null },
     checks: null,
+    critic: null,
+    gate: null,
     amendments: 0,
   })
   assert.equal(existsSync(join(dir, ".workflow-state")), false)
@@ -205,7 +207,7 @@ test("report: --write initializes the state file", () => {
   const dir = started()
   const written = state(dir)
 
-  assert.equal(written.version, 3)
+  assert.equal(written.version, 4)
   assert.match(written.started, ISO)
   assert.equal(written.base, "main")
   assert.deepEqual(written.steps, {
@@ -219,6 +221,9 @@ test("report: --write initializes the state file", () => {
   assert.equal(written.amendments, 0)
   assert.equal(written.checks_from, null)
   assert.equal(written.fix_rounds, 0)
+  assert.equal(written.critic_rounds, 0)
+  assert.equal(written.gate_repairs, 0)
+  assert.equal(written.gate_passed, null)
 })
 
 test("report: a repository whose origin/HEAD is unset cannot start a run", () => {
@@ -652,6 +657,127 @@ test("amend: its checks cover only its commits, with fresh fix rounds", () => {
   })
 })
 
+// --- critic rounds -------------------------------------------------------------
+
+// A run at the critic step, with its spec written.
+function atCritic(): string {
+  const dir = started({ "spec.md": SPEC, ...TASKS })
+  ok("mark", dir, "goals", "done")
+  ok("mark", dir, "spec", "done")
+
+  return dir
+}
+
+test("critic: spends five rounds at most, only while critic is open", () => {
+  const early = started({ "spec.md": SPEC, ...TASKS })
+  ok("mark", early, "goals", "done")
+  assert.match(fails("critic", early).error, /not open/)
+
+  const dir = atCritic()
+  assert.deepEqual(ok("report", dir).critic, { rounds_left: 5 })
+
+  for (const left of [4, 3, 2, 1, 0])
+    assert.deepEqual(ok("critic", dir), { rounds_left: left })
+
+  assert.match(fails("critic", dir).error, /5 critic rounds are spent/)
+  assert.equal(state(dir).critic_rounds, 5)
+  fails("critic", dir, "extra")
+
+  ok("mark", dir, "critic", "done")
+  assert.equal(ok("report", dir).critic, null)
+  assert.match(fails("critic", dir).error, /not open/)
+
+  ok("amend", dir, "--critic")
+  assert.equal(state(dir).critic_rounds, 0)
+  assert.deepEqual(ok("report", dir).critic, { rounds_left: 5 })
+
+  const skipped = atCritic()
+  ok("mark", skipped, "critic", "skipped")
+  assert.match(fails("critic", skipped).error, /not open/)
+})
+
+test("critic: unskip critic resets its rounds", () => {
+  const dir = atCritic()
+  ok("critic", dir)
+  ok("critic", dir)
+  ok("mark", dir, "critic", "skipped")
+  ok("unskip", dir, "critic")
+
+  assert.equal(state(dir).critic_rounds, 0)
+  assert.deepEqual(ok("report", dir).critic, { rounds_left: 5 })
+})
+
+// --- gate ---------------------------------------------------------------------
+
+// A run with no spec at the gate step, its work committed unless told otherwise.
+function atGate({ work = true } = {}): string {
+  const dir = started()
+  noSpec(dir)
+  if (work) commit(dir, sources(1))
+  markDone(dir, "01_01_fix.md")
+  ok("mark", dir, "execute", "done")
+  assert.match(fails("gate", dir, "pass", "Check").error, /not open/)
+  assert.match(fails("gate", dir, "repair").error, /not open/)
+  ok("mark", dir, "review", "done")
+
+  return dir
+}
+
+test("gate pass: records the commands passed at the work head", () => {
+  const dir = atGate()
+  const root = dirname(dir)
+
+  assert.deepEqual(ok("report", dir).gate, { repairs_left: 1, passed: [] })
+  assert.deepEqual(ok("gate", dir, "pass", "Check"), {
+    repairs_left: 1,
+    passed: ["Check"],
+  })
+  assert.deepEqual(ok("gate", dir, "pass", "Unit tests", "Check").passed, [
+    "Check",
+    "Unit tests",
+  ])
+
+  place(dir, { "notes.md": "checkpoint" })
+  git(root, "add", ".mise")
+  git(root, "commit", "-q", "-m", "mise: checkpoint")
+  assert.deepEqual(ok("report", dir).gate.passed, ["Check", "Unit tests"])
+
+  commit(dir, { "src/01.ts": "export const n = 0\n" })
+  assert.deepEqual(ok("report", dir).gate.passed, [])
+  assert.deepEqual(ok("gate", dir, "pass", "Unit tests").passed, ["Unit tests"])
+
+  assert.match(fails("gate", dir, "pass").error, /usage/)
+  assert.match(fails("gate", dir).error, /usage/)
+  assert.match(fails("gate", dir, "repair", "x").error, /usage/)
+
+  ok("mark", dir, "gate", "done")
+  assert.equal(ok("report", dir).gate, null)
+  assert.match(fails("gate", dir, "pass", "Check").error, /not open/)
+  assert.match(fails("gate", dir, "repair").error, /not open/)
+})
+
+test("gate pass: no commit outside .mise records nothing", () => {
+  const dir = atGate({ work: false })
+  const before = readFileSync(join(dir, ".workflow-state"), "utf8")
+
+  assert.match(
+    fails("gate", dir, "pass", "Check").error,
+    /no commit outside .mise/,
+  )
+  assert.equal(readFileSync(join(dir, ".workflow-state"), "utf8"), before)
+  assert.deepEqual(ok("report", dir).gate.passed, [])
+})
+
+test("gate repair: one repair, fresh after an amendment", () => {
+  const dir = atGate()
+
+  assert.deepEqual(ok("gate", dir, "repair"), { repairs_left: 0, passed: [] })
+  assert.match(fails("gate", dir, "repair").error, /repair is spent/)
+
+  ok("amend", dir)
+  assert.equal(state(dir).gate_repairs, 0)
+})
+
 // --- unskip -------------------------------------------------------------------
 
 test("unskip: a skipped step runs in its turn again", () => {
@@ -765,17 +891,28 @@ test("report: unparseable state file is an error, never repaired", () => {
 
 test("report: state files that break the schema are errors", () => {
   const good = {
-    version: 3,
+    version: 4,
     started: "2026-09-22T00:00:00.000Z",
     base: "main",
     steps: { goals: null },
     amendments: 0,
     checks_from: null,
     fix_rounds: 0,
+    critic_rounds: 0,
+    gate_repairs: 0,
+    gate_passed: null,
   }
+  const sha = "a".repeat(40)
 
   for (const bad of [
     { ...good, version: 2 },
+    { ...good, version: 3 },
+    { ...good, critic_rounds: 6 },
+    { ...good, critic_rounds: -1 },
+    { ...good, gate_repairs: 2 },
+    { ...good, gate_passed: { head: "HEAD", commands: [] } },
+    { ...good, gate_passed: { head: sha, commands: [""] } },
+    { ...good, gate_passed: { head: sha, commands: ["Check"], at: 1 } },
     { ...good, started: "whenever" },
     { ...good, amendments: -1 },
     { ...good, amendments: "two" },
@@ -825,6 +962,8 @@ test("commands: only report --write opens a run", () => {
     ["mark", "goals", "done"],
     ["unskip", "spec"],
     ["fix"],
+    ["critic"],
+    ["gate", "repair"],
     ["amend"],
   ])
     assert.match(fails(args[0], dir, ...args.slice(1)).error, /no run is open/)
