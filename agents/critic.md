@@ -3,7 +3,7 @@ name: critic
 description: mise's spec critic, dispatched only by /mise:next, never for other work. Its prompt names `spec.md`, `goals.md`, the task files in its batch, the mise config, and on an amendment round an `Amendment:`.
 model: opus
 effort: high
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, mcp__*
 ---
 
 # Critic

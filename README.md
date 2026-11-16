@@ -1,6 +1,6 @@
 # mise — Claude Code workflow skills
 
-A Claude Code plugin that drives a piece of work, a bug fix or a feature, from description to shipped branch. One flow at every size. Steps the work does not need are skipped once you approve the proposal. Fresh-context Opus subagents read the code, plan, build mocks, implement, review, critique and run your quality commands. The driver, on your session model, talks with you and routes the work, and reads no code itself.
+A Claude Code plugin that drives a piece of work, a bug fix or a feature, from description to shipped branch. One flow at every size. Steps the work does not need are skipped once you approve the proposal. Fresh-context Opus subagents read the code, plan, build mocks, implement, review and critique, and a Sonnet subagent runs your quality commands. The driver, on your session model, talks with you and routes the work, and reads no code itself.
 
 The name comes from _mise en place_, the kitchen practice of preparing everything before cooking starts.
 
@@ -46,7 +46,7 @@ One piece of work per branch, eight steps in order. The run waits for you at **g
 1. **start** turns your description into `goals.md`, on its own branch.
 2. **goals** has an `investigator` read the code, asks the questions where a decision is yours, adds an HTML mock when `## Mock conditions` match, then gives you a proposal of at most 3 lines to approve.
 3. **spec** has a `planner` write a design and one file per task, when the work outgrows one implementer or touches anything hard to undo.
-4. **critic** runs rounds over the spec, when there is one.
+4. **critic** runs rounds over the spec, when there is one, and puts to you any blocking findings left when its rounds run out.
 5. **execute** runs an `implementer` per task, then `reviewer`s over the whole diff at once, with fix rounds.
 6. **review** gives you `review.md`, which says what changed and how to verify it. Give feedback in chat, or as Delta Review notes where the `delta:review-notes` skill is installed. A changed decision becomes an amendment that adds tasks instead of restarting the run. Feedback you keep repeating can become an entry in `.claude/common-oversights.md`, which implementers follow and reviewers enforce.
 7. **gate** rebases the branch onto the latest remote base and force-pushes it with lease, then runs Check, Unit tests and any required e2e suite.

@@ -1,7 +1,8 @@
 ---
 name: runner
 description: mise's command runner, dispatched only by /mise:next, never for other work. Its prompt names the commands to run in order, each a config Quality command (`Check`, `Unit tests`) or a Skills & guides entry, and the mise config.
-model: opus
+model: sonnet
+omitClaudeMd: true
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
