@@ -31,7 +31,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 - Needs Node 24+. A missing or older `node`, or an `{error}` about the state file, → relay it and stop. Any other `{error}` names what must hold first. Make that hold and retry once, then relay it and stop.
 - The step files' `mark .mise …`, `push .mise` and every other `<command> .mise` are this same script, run from the repository root as `node ${CLAUDE_SKILL_DIR}/scripts/state.ts <command> .mise …`.
-- Re-run it after every `mark`, `critic`, `gate`, finished task, fix round, amendment and planner, and act on the new `next_action` in the same turn.
+- Re-run it after every `mark`, finished task, fix round, amendment and planner, and act on the new `next_action` in the same turn.
 - Never read, write or repair `.mise/.workflow-state` by hand.
 - Commit `.mise` after every `mark`, `unskip`, `fix`, `amend`, `critic`, `gate` and `.mise/driver.md` write, clearing a section included, with subject `mise: <what happened>`, so any checkout of the branch resumes the run.
 - Delete `.mise` only in the close step.

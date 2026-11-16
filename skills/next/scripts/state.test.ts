@@ -903,10 +903,11 @@ test("report: state files that break the schema are errors", () => {
     gate_passed: null,
   }
   const sha = "a".repeat(40)
+  const v3 = { ...good, version: 3 }
 
   for (const bad of [
     { ...good, version: 2 },
-    { ...good, version: 3 },
+    v3,
     { ...good, critic_rounds: 6 },
     { ...good, critic_rounds: -1 },
     { ...good, gate_repairs: 2 },
@@ -937,6 +938,7 @@ test("report: state files that break the schema are errors", () => {
     const { error } = fails("report", dir)
     assert.match(error, /broken/, `expected broken: ${JSON.stringify(bad)}`)
     assert.match(error, /checkpoint commit/)
+    if (bad === v3) assert.match(error, /unsupported version 3/)
   }
 })
 

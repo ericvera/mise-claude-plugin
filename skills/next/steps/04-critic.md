@@ -11,4 +11,6 @@ Each round, run `critic .mise`, then spawn a round of `critic`s over `spec.md`, 
 
 - No blocking finding not already in `## Critic` → `mark .mise critic done`.
 - That round's `critic .mise` printed `rounds_left` 0 → write its new blocking findings under `## Critic` as `unaddressed`, ask the owner whether to send each to a planner without another round or decline it, and stop. On the reply, mark each `unaddressed` line `accepted` or `declined`, then apply the entry rules.
-- Otherwise record its new blocking findings under `## Critic`, one line each, `<round> — <finding> — accepted|declined`, then spawn a `planner` with the `accepted` lines as `Findings:`. Once the planner reports without `Questions:`, mark its `accepted` lines `fixed`.
+- Otherwise record its new blocking findings under `## Critic`, one line each, `<round> — <finding> — accepted|declined`, then apply the entry rules.
+
+Once a planner spawned with `Findings:` reports without `Questions:`, mark its `accepted` lines `fixed`.
