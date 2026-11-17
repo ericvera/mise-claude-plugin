@@ -3,7 +3,7 @@
 On entry, in this order:
 
 1. The report's `critic.rounds_left` is 5 → clear `## Critic` in `driver.md`.
-2. `## Critic` has `accepted` lines → spawn a `planner` with them as `Findings:` before any new round. Once it reports without `Questions:`, mark them `fixed`.
+2. `## Critic` has `accepted` lines → spawn a `planner` with them as `Findings:`. Once any planner spawned with these `Findings:`, a re-spawn after `Questions:` included, reports without `Questions:`, mark them `fixed`.
 3. `critic.rounds_left` is 0 and `## Critic` has no `unaddressed` line → `mark .mise critic done`.
 4. Otherwise run the next round.
 

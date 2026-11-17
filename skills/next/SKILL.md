@@ -38,10 +38,9 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 ## Driver record
 
-`.mise/driver.md` is yours alone: what you would otherwise hold only in context. It has `##` sections, each present only while it holds something, and each write replaces a whole section. The step files name the sections they use. With `in_flight` true, read it before acting. Never write it while `in_flight` is false or during the start step.
+`.mise/driver.md` has `##` sections, each present only while it holds something, and each write replaces a whole section. With `in_flight` true, read it before acting. Never write it while `in_flight` is false or during the start step.
 
-- `## Stopped` → what you printed at a stop, by Stopping.
-- `## Close` → an owner instruction for close other than `git push` and opening a pull request, written when the owner gives it, or at the goals step when the start step's description gave it. Never clear it.
+- `## Close` → an owner instruction for the close step, written when the owner gives it.
 
 ## Route
 
@@ -50,12 +49,12 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `in_flight` true with a description → it is the owner's reply to where the run stopped, the text under `## Stopped` when present. Handle it once, in the step `next_action` names. A description that is new work rather than a reply → "Work is already in flight on this branch — finish it, or start new work on a fresh branch." Stop.
 - `in_flight` false with no description → ask "Describe what you want to work on:".
 - `in_flight` false with a description → `${CLAUDE_SKILL_DIR}/steps/01-start.md`.
-- `in_flight` true with no description and `## Stopped` present → `Waits for: answer`: print its text again without the `Planner:` line and stop, running nothing. `Waits for: rerun`: clear `## Stopped` and act on `next_action`.
+- `in_flight` true with no description and `## Stopped` present → `Waits for: answer`: print its text again without the `Planner:` line and stop. `Waits for: rerun`: clear `## Stopped` and act on `next_action`.
 - Otherwise read the file the report's `step_file` names, fresh each time, and act on it. Step files name their siblings in `${CLAUDE_SKILL_DIR}/steps/` by file name.
 
 ## Subagents
 
-Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → write them to `goals.md` under `## Open questions`, then ask them in the question format below, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, fold the answers into `goals.md`, clearing `## Open questions`, and spawn a new `planner` from the `Planner:` line, its `Findings:` taken from `## Critic` by `04-critic.md`. After an `Amendment:` planner, continue `amendments.md` from after its spawn.
+Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → handle them by `02-goals.md` items 3–4, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, once the answers are folded in, spawn a new `planner` from the `Planner:` line, `Findings:` from `## Critic`.
 
 A diff goes out as the report's `checks`. Each slice goes to the subagents `05-execute.md` names, each subagent named the `range` and its own `files N–M` slice. Task files past 20 go out in batches of 20, each critic named the paths in its batch. You merge their reports and open none of the files.
 
@@ -81,7 +80,7 @@ Every set ends with the `Recommend:` line. Pick one even when torn, and add a re
 
 Stop only at the goals approval, the review stage, the unrecognized config question in Route, a value only the owner holds, and wherever a step file says to stop. Never re-ask what `goals.md`, `spec.md` or the state already records. Everywhere else, resolve the next step and run it in the same turn.
 
-Before any stop while a run is in flight, other than the goals approval and the review wait's summary, write what you print under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections, and execute's and gate's stops handled as review feedback, are such stops. Clear `## Stopped` once the reply is handled.
+Before any stop while a run is in flight, other than the goals approval and the review wait's summary, write what you print under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections are such stops. Clear `## Stopped` once the reply is handled.
 
 End every stop while a run is in flight, and the run's last output after close, with this line, after any last line a step file mandates:
 
@@ -89,4 +88,4 @@ End every stop while a run is in flight, and the run's last output after close, 
 Safe to `/clear` now — `/mise:next` picks up from disk.
 ```
 
-The unrecognized config question, "Describe what you want to work on:" and any stop in the start step get neither.
+Stops in the start step get neither.
