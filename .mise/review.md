@@ -8,6 +8,7 @@
 - 02_01 Step agent (`agents/step.md`, `SKILL.md`, `07-gate.md`, `README.md`): the driver hands spec, critic, execute and gate to a `mise:step` subagent that spawns the mise agents itself and returns one status line or `Stop:`; gate split into `## Rebase` (driver) and `## Run`; `No Agent tool` falls back to the driver. Verify: `git log --oneline 73badc4..HEAD -- agents skills README.md`.
 - 03_01 Migrate v3 state (`state.ts`, `state.test.ts`): a version 3 `.workflow-state` is read as version 4 (counters 0, `gate_passed` null) and saved as v4 on the next write. Verify: `yarn test` (44 pass), test `a version 3 state file migrates to version 4`.
 - 04_01 Cleanup (`skills/next/cleanup.md`, `SKILL.md`, `08-close.md`, `setup.md`, `README.md`): optional `## Cleanup` config; close hints `/mise:next cleanup`, which refuses mid-run, on a dirty tree or unpushed HEAD, else prints its status line and runs the instructions. Verify: read `cleanup.md`.
+- 05_01 No critic wait (`04-critic.md`, `06-review.md`, `SKILL.md`, `README.md`): last-round findings are `declined` and listed under `driver.md` `## Open findings`, which `review.md` shows; no owner stop. Verify: read `04-critic.md` entry rules.
 - 01_04 Close from review (`08-close.md`): close reads `review.md` and `## Close` before `git rm`; PR description comes from `review.md`. Verify: `git diff origin/main -- skills/next/steps/08-close.md`.
 
 ## Open assumptions
@@ -16,7 +17,6 @@
 - `.workflow-state` v3 migrates to v4 on read; once written as v4, plugin 3.0.2 cannot read it (restore the last v3 `mise:` checkpoint to go back).
 - `mcpServers` is ignored for plugin subagents, so MCP is withheld with `disallowedTools: mcp__*`, on the critic only (planner and reviewer follow Skills & guides, which may need MCP).
 - plugin.json and marketplace.json keep "Opus subagents that implement and review" (still true).
-- New owner wait: critic's last round with blocking findings left puts them to the owner.
 - Owner habits for reducing token usage:
   1. Run `/clear` whenever mise prints that it is safe; `/mise:next` picks up from disk.
   2. After a break longer than the prompt cache lifetime, `/clear` before `/mise:next`: the first request after the break reprocesses the whole conversation anyway.
@@ -38,3 +38,4 @@
 - 2026-11-27 Unattended steps run in a step subagent, since `/clear` cannot be triggered programmatically — tasks: 02_01.
 - 2026-11-27 A version 3 `.workflow-state` migrates to version 4 on read instead of failing — tasks: 03_01.
 - 2026-11-27 Optional `## Cleanup` config and `/mise:next cleanup` argument — tasks: 04_01.
+- 2026-11-28 No critic wait: last-round findings go to `review.md` instead of stopping — tasks: 05_01.
