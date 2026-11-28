@@ -31,7 +31,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 - Needs Node 24+. A missing or older `node`, or an `{error}` about the state file, → relay it and stop. Any other `{error}` names what must hold first. Make that hold and retry once, then relay it and stop.
 - The step files' `mark .mise …`, `push .mise` and every other `<command> .mise` are this same script, run from the repository root as `node ${CLAUDE_SKILL_DIR}/scripts/state.ts <command> .mise …`.
-- Re-run it after every `mark`, finished task, fix round, amendment and planner, and act on the new `next_action` in the same turn.
+- Re-run it after every `mark` and `critic`, finished task, fix round, amendment and planner, and act on the new `next_action` in the same turn.
 - Never read, write or repair `.mise/.workflow-state` by hand.
 - Commit `.mise` after every `mark`, `unskip`, `fix`, `amend`, `critic`, `gate` and `.mise/driver.md` write, clearing a section included, with subject `mise: <what happened>`, so any checkout of the branch resumes the run.
 - Delete `.mise` only in the close step.
@@ -41,7 +41,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 `.mise/driver.md` has `##` sections, each present only while it holds something, and each write replaces a whole section. With `in_flight` true, read it before acting, and act on each section only where the list below names. Never write it while `in_flight` is false or during the start step.
 
 - `## Close` → an owner instruction for the close step, written when the owner gives it, acted on by `08-close.md`.
-- `## Critic` → the critic's findings, acted on by `04-critic.md`.
+- `## Critic` → the critic's findings, acted on by `04-critic.md` and `## Subagents`.
 - `## Defects` → the open defects of a fix loop, acted on by `05-execute.md` and `07-gate.md`.
 - `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
