@@ -38,9 +38,12 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 ## Driver record
 
-`.mise/driver.md` has `##` sections, each present only while it holds something, and each write replaces a whole section. With `in_flight` true, read it before acting. Never write it while `in_flight` is false or during the start step.
+`.mise/driver.md` has `##` sections, each present only while it holds something, and each write replaces a whole section. With `in_flight` true, read it before acting, and act on each section only where the list below names. Never write it while `in_flight` is false or during the start step.
 
-- `## Close` → an owner instruction for the close step, written when the owner gives it.
+- `## Close` → an owner instruction for the close step, written when the owner gives it, acted on by `08-close.md`.
+- `## Critic` → the critic's findings, acted on by `04-critic.md`.
+- `## Defects` → the open defects of a fix loop, acted on by `05-execute.md` and `07-gate.md`.
+- `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
 ## Route
 
@@ -63,7 +66,7 @@ A diff goes out as the report's `checks`. Each slice goes to the subagents `05-e
 
 Spawn one `mise:step` whose prompt names the step file `step_file` names, `${CLAUDE_SKILL_DIR}`, `.claude/mise-config.md`, each path absolute, and on the owner's reply to a stop in that step `Reply:` with the reply verbatim. Never handle that reply yourself.
 
-- `step:gate` → name its `## Run` section. Without a reply, first run `07-gate.md` `## Rebase` yourself, since the `push .mise` pre-approval covers the driver only.
+- `step:gate` → name its `## Run` section. Without a reply, or on a reply to a stop `## Rebase` made, first run `07-gate.md` `## Rebase` yourself, since the `push .mise` pre-approval covers the driver only. That rerun handles a reply to a `## Rebase` stop, so spawn the step agent without `Reply:`.
 - A status line, with any lines after it → print them, re-run `report`, and act on `next_action` in the same turn.
 - `Stop:` → `## Stopped` is already written and committed. Print the text after `Stop:`, then the `/clear` line, and stop.
 - `No Agent tool` → run the step file yourself, and do so for every step for the rest of the conversation. At `step:gate`, run only the section you named.

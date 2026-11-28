@@ -581,7 +581,7 @@ function gate(dir: string, rest: string[]): object {
   const [form, ...names] = rest
 
   if (
-    !(form === "pass" && names.length) &&
+    !(form === "pass" && names.length && !names.includes("")) &&
     !(form === "repair" && !names.length)
   )
     fail("usage: state.ts gate .mise pass <name>... | repair")

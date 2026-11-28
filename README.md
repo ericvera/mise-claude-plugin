@@ -41,7 +41,7 @@ Nothing else is configurable. Work in flight lives in `.mise/` on its branch, co
 
 ## How it works
 
-One piece of work per branch, eight steps in order. The run waits for you at **goals** and **review**, at the unrecognized config question, and whenever it needs an answer only you hold. Otherwise it stops only when something fails.
+One piece of work per branch, eight steps in order. The run waits for you at **goals** and **review**, at the blocking findings left when the **critic**'s rounds run out, at the unrecognized config question, and whenever it needs an answer only you hold. Otherwise it stops only when something fails.
 
 1. **start** turns your description into `goals.md`, on its own branch.
 2. **goals** has an `investigator` read the code, asks the questions where a decision is yours, adds an HTML mock when `## Mock conditions` match, then gives you a proposal of at most 3 lines to approve.

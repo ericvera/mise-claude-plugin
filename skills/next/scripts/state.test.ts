@@ -786,6 +786,15 @@ test("gate pass: records the commands passed at the work head", () => {
   assert.match(fails("gate", dir, "repair").error, /not open/)
 })
 
+test("gate pass: an empty name records nothing", () => {
+  const dir = atGate()
+  const before = readFileSync(join(dir, ".workflow-state"), "utf8")
+
+  assert.match(fails("gate", dir, "pass", "Check", "").error, /usage/)
+  assert.equal(readFileSync(join(dir, ".workflow-state"), "utf8"), before)
+  assert.deepEqual(ok("report", dir).gate.passed, [])
+})
+
 test("gate pass: no commit outside .mise records nothing", () => {
   const dir = atGate({ work: false })
   const before = readFileSync(join(dir, ".workflow-state"), "utf8")
