@@ -5,12 +5,12 @@
   "steps": {
     "goals": "done",
     "spec": "done",
-    "critic": "done",
-    "execute": "done",
+    "critic": null,
+    "execute": null,
     "review": null,
     "gate": null
   },
-  "amendments": 1,
-  "checks_from": "950a30178def97b2657f42e24d9cc631444cc6d8",
-  "fix_rounds": 2
+  "amendments": 2,
+  "checks_from": "c3b0d5e382c7607e63c392d3b6572c8903b4af87",
+  "fix_rounds": 0
 }

@@ -98,7 +98,7 @@ Nothing is removed.
 
 ## Hard-to-undo
 
-- `.workflow-state` schema v3 → v4 with no migration: after the update, any run in flight on a v3 state file (another branch, another checkout) fails `report` with `unsupported version 3` until it is finished on 3.0.2 or its `.mise` is deleted. Accepted in goals.md `## Decisions` 3. This run itself uses the installed 3.0.2 plugin, so it is unaffected unless the driver is loaded from this checkout with `--plugin-dir`.
+- `.workflow-state` schema v3 → v4, migrated on read (amendment 2026-11-27, `03_01_migrate_v3_state.md`): a v3 run in flight continues with `critic_rounds` 0, `gate_repairs` 0 and `gate_passed` null, so its critic and gate counts restart. One-way: once any command writes the migrated state as v4, plugin 3.0.2 can no longer read it (`unsupported version 4`); restore the last v3 `mise:` checkpoint commit of `.workflow-state` to go back.
 - Public plugin behavior ships to installed users via the version bump to 3.1.0.
 
 ## Task index
@@ -110,6 +110,7 @@ Nothing is removed.
 | `01_03_agent_startup.md` | Runner on sonnet without CLAUDE.md; critic withholds MCP; README wording (runner, critic's last-round wait) | `agents/runner.md`, `agents/critic.md`, `README.md` |
 | `01_04_close_from_review.md` | Close reads `review.md` and `driver.md` `## Close` before `.mise` is removed: PR description from `review.md`, push and PR unless `## Close` says otherwise | `skills/next/steps/08-close.md` |
 | `02_01_step_agent.md` | Amendment 2026-11-27: new `mise:step` agent runs spec, critic, execute and gate as nested-subagent orchestrator; driver dispatches it, keeps gate rebase/push and owner stops; `07-gate.md` split into `## Rebase` and `## Run`; README line 3 | `agents/step.md`, `skills/next/SKILL.md`, `skills/next/steps/07-gate.md`, `README.md` |
+| `03_01_migrate_v3_state.md` | Amendment 2026-11-27: a version 3 `.workflow-state` is read as version 4 (`critic_rounds` 0, `gate_repairs` 0, `gate_passed` null) instead of failing, with a test | `skills/next/scripts/state.ts`, `skills/next/scripts/state.test.ts` |
 
 ## Assumptions
 
@@ -123,3 +124,4 @@ Nothing is removed.
 
 ## Amendments
 - 2026-11-27 Unattended steps run in a step subagent: the driver hands each step that needs no owner (spec, critic, execute, gate) to one subagent that runs that step file, spawns the mise agents itself (nested subagents, up to three layers per https://code.claude.com/docs/en/sub-agents.md), and returns one status line or the stop to put to the owner; the driver keeps the goals and review conversations and owner stops — `/clear` cannot be triggered programmatically, so the persisted state alone does not shrink driver context on unattended runs — tasks: new
+- 2026-11-27 A version 3 `.workflow-state` migrates to version 4 on read (`critic_rounds` 0, `gate_repairs` 0, `gate_passed` null) instead of failing `unsupported version 3`, with a test — runs in flight when the plugin updates to 3.1.0 would otherwise be stranded; the migration is cheap and only restarts an old run's critic and gate counts — tasks: new
