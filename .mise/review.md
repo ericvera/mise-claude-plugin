@@ -7,6 +7,7 @@
 - 01_03 Cheaper subagent startup (`agents/runner.md`, `agents/critic.md`, `README.md`): runner on sonnet with `omitClaudeMd: true`; critic `disallowedTools` adds `mcp__*`; README line 3 and step 4 updated. Verify: `grep -n "^model:\|^omitClaudeMd:\|^disallowedTools:" agents/*.md`.
 - 02_01 Step agent (`agents/step.md`, `SKILL.md`, `07-gate.md`, `README.md`): the driver hands spec, critic, execute and gate to a `mise:step` subagent that spawns the mise agents itself and returns one status line or `Stop:`; gate split into `## Rebase` (driver) and `## Run`; `No Agent tool` falls back to the driver. Verify: `git log --oneline 73badc4..HEAD -- agents skills README.md`.
 - 03_01 Migrate v3 state (`state.ts`, `state.test.ts`): a version 3 `.workflow-state` is read as version 4 (counters 0, `gate_passed` null) and saved as v4 on the next write. Verify: `yarn test` (44 pass), test `a version 3 state file migrates to version 4`.
+- 04_01 Cleanup (`skills/next/cleanup.md`, `SKILL.md`, `08-close.md`, `setup.md`, `README.md`): optional `## Cleanup` config; close hints `/mise:next cleanup`, which refuses mid-run, on a dirty tree or unpushed HEAD, else prints its status line and runs the instructions. Verify: read `cleanup.md`.
 - 01_04 Close from review (`08-close.md`): close reads `review.md` and `## Close` before `git rm`; PR description comes from `review.md`. Verify: `git diff origin/main -- skills/next/steps/08-close.md`.
 
 ## Open assumptions
@@ -28,7 +29,12 @@
 
 - Prose trim (commit 73badc4): 15 editing-rule breaks cut or moved (`## Close` at goals → `02-goals.md`, post-`Amendment:` planner → `amendments.md`), and every `Findings:` planner, re-spawns included, marks its lines `fixed`. Verify: `git show 73badc4 --stat`.
 
+## Review feedback (round 2)
+
+- `/code-review` findings 1–7 fixed (e77d03e, fb5428f, cdafef6): gate reply re-runs Rebase, quoted gate names, Rebase no longer runs Run, critic round recorded before spending, empty gate name rejected, README waits sentence, driver.md sections declared.
+
 ## Amendments
 
 - 2026-11-27 Unattended steps run in a step subagent, since `/clear` cannot be triggered programmatically — tasks: 02_01.
 - 2026-11-27 A version 3 `.workflow-state` migrates to version 4 on read instead of failing — tasks: 03_01.
+- 2026-11-27 Optional `## Cleanup` config and `/mise:next cleanup` argument — tasks: 04_01.
