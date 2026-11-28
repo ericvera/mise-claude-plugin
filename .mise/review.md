@@ -6,12 +6,13 @@
 - 01_02 Driver record and `/clear` line (`SKILL.md`, `04-critic.md`, `05-execute.md`, `07-gate.md`, `CLAUDE.md`): `.mise/driver.md` holds `## Critic`, `## Defects`, `## Stopped`, `## Close`; every in-flight stop ends with the safe-to-`/clear` line; bare `/mise:next` re-prints a pending stop. Verify: read the walks (a)–(f) in the task against the prose.
 - 01_03 Cheaper subagent startup (`agents/runner.md`, `agents/critic.md`, `README.md`): runner on sonnet with `omitClaudeMd: true`; critic `disallowedTools` adds `mcp__*`; README line 3 and step 4 updated. Verify: `grep -n "^model:\|^omitClaudeMd:\|^disallowedTools:" agents/*.md`.
 - 02_01 Step agent (`agents/step.md`, `SKILL.md`, `07-gate.md`, `README.md`): the driver hands spec, critic, execute and gate to a `mise:step` subagent that spawns the mise agents itself and returns one status line or `Stop:`; gate split into `## Rebase` (driver) and `## Run`; `No Agent tool` falls back to the driver. Verify: `git log --oneline 73badc4..HEAD -- agents skills README.md`.
+- 03_01 Migrate v3 state (`state.ts`, `state.test.ts`): a version 3 `.workflow-state` is read as version 4 (counters 0, `gate_passed` null) and saved as v4 on the next write. Verify: `yarn test` (44 pass), test `a version 3 state file migrates to version 4`.
 - 01_04 Close from review (`08-close.md`): close reads `review.md` and `## Close` before `git rm`; PR description comes from `review.md`. Verify: `git diff origin/main -- skills/next/steps/08-close.md`.
 
 ## Open assumptions
 
 - With all state persisted, the clear hint appears at every in-flight owner wait (not the start step, config question or "Describe" prompt).
-- `.workflow-state` v3 → v4 with no migration: runs in flight on 3.0.2 fail `report` after updating.
+- `.workflow-state` v3 migrates to v4 on read; once written as v4, plugin 3.0.2 cannot read it (restore the last v3 `mise:` checkpoint to go back).
 - `mcpServers` is ignored for plugin subagents, so MCP is withheld with `disallowedTools: mcp__*`, on the critic only (planner and reviewer follow Skills & guides, which may need MCP).
 - plugin.json and marketplace.json keep "Opus subagents that implement and review" (still true).
 - New owner wait: critic's last round with blocking findings left puts them to the owner.
@@ -30,3 +31,4 @@
 ## Amendments
 
 - 2026-11-27 Unattended steps run in a step subagent, since `/clear` cannot be triggered programmatically — tasks: 02_01.
+- 2026-11-27 A version 3 `.workflow-state` migrates to version 4 on read instead of failing — tasks: 03_01.
