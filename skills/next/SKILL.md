@@ -66,7 +66,7 @@ Spawn one `mise:step` whose prompt names the step file `step_file` names, `${CLA
 - `step:gate` → name its `## Run` section. Without a reply, first run `07-gate.md` `## Rebase` yourself, since the `push .mise` pre-approval covers the driver only.
 - A status line, with any lines after it → print them, re-run `report`, and act on `next_action` in the same turn.
 - `Stop:` → `## Stopped` is already written and committed. Print the text after `Stop:`, then the `/clear` line, and stop.
-- `No Agent tool` → run the step file yourself, and do so for every step for the rest of the conversation.
+- `No Agent tool` → run the step file yourself, and do so for every step for the rest of the conversation. At `step:gate`, run only the section you named.
 
 ## Output
 
