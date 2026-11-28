@@ -26,7 +26,7 @@ The file holds values only, never this file's prose, because every step and ever
 
 ## Cleanup
 
-- Run `yarn wt:rm` to remove this worktree
+- Run `git worktree remove .` to remove this worktree
 ```
 
 Required:
