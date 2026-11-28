@@ -11,10 +11,14 @@
 //
 // Commands (each prints JSON to stdout, and a failure prints {error} and exits 1):
 //   report <dir> [--write]   in_flight, next_action, step_file, base, tasks, checks,
-//                            amendments. --write initializes a fresh state file
+//                            critic, gate, amendments. --write initializes a fresh
+//                            state file
 //   mark <dir> <step> done|skipped
 //   unskip <dir> <step>      a skipped step runs after all
 //   fix <dir>                spends a fix round, so the next checks cover its commits
+//   critic <dir>             spends a critic round
+//   gate <dir> pass <name>...  records gate commands passed at the work head
+//   gate <dir> repair        spends the gate repair
 //   amend <dir> [--critic]   +1 amendment, reopens execute (and review, and
 //                            with --critic the critic)
 //   push <dir>               force-pushes the branch with lease, never main,
@@ -27,22 +31,35 @@ import { dirname, join, resolve } from "node:path"
 type StepState = "done" | "skipped" | null
 
 interface State {
-  version: 3
+  version: 4
   started: string
   base: string
   steps: Record<string, StepState>
   amendments: number
   checks_from: string | null
   fix_rounds: number
+  critic_rounds: number
+  gate_repairs: number
+  gate_passed: GatePassed | null
+}
+
+interface GatePassed {
+  head: string
+  commands: string[]
 }
 
 const STEPS = "goals spec critic execute review gate".split(" ")
 const NEVER_SKIPPED = "goals execute review gate".split(" ")
 const ORDER = ["start", ...STEPS, "close"]
-const FIELDS =
-  "version started base steps amendments checks_from fix_rounds".split(" ")
+const FIELDS = (
+  "version started base steps amendments checks_from fix_rounds " +
+  "critic_rounds gate_repairs gate_passed"
+).split(" ")
+const V4_FIELDS = ["critic_rounds", "gate_repairs", "gate_passed"]
 
 const FIX_ROUNDS = 2
+const CRITIC_ROUNDS = 5
+const GATE_REPAIRS = 1
 const SLICE = 20
 const SHA = /^[0-9a-f]{40,64}$/
 
@@ -71,13 +88,16 @@ function emptySteps(): Record<string, StepState> {
 
 function freshState(dir: string): State {
   return {
-    version: 3,
+    version: 4,
     started: new Date().toISOString(),
     base: defaultBranch(dir),
     steps: emptySteps(),
     amendments: 0,
     checks_from: null,
     fix_rounds: 0,
+    critic_rounds: 0,
+    gate_repairs: 0,
+    gate_passed: null,
   }
 }
 
@@ -110,8 +130,8 @@ function defaultBranch(dir: string): string {
   return ref.replace(/^origin\//, "")
 }
 
-// The engine is the only writer, so any deviation is a hand edit or another
-// version's file, reported broken rather than repaired by inference.
+// A version 3 file is upgraded in memory. Any other deviation is a hand edit or
+// another version's file, reported broken rather than repaired by inference.
 function parseState(text: string): { state?: State; problems: string[] } {
   let data: unknown
 
@@ -123,9 +143,22 @@ function parseState(text: string): { state?: State; problems: string[] } {
 
   if (!isObject(data)) return { problems: ["state file is not a JSON object"] }
 
-  const r = data as Record<string, unknown>
+  let r = data as Record<string, unknown>
   const problems: string[] = []
   const steps = emptySteps()
+
+  if (r.version === 3) {
+    const added = V4_FIELDS.filter((key) => key in r)
+    for (const key of added) problems.push(`unknown field "${key}"`)
+    if (!added.length)
+      r = {
+        ...r,
+        version: 4,
+        critic_rounds: 0,
+        gate_repairs: 0,
+        gate_passed: null,
+      }
+  }
 
   for (const key of Object.keys(r))
     if (!FIELDS.includes(key)) problems.push(`unknown field "${key}"`)
@@ -133,7 +166,7 @@ function parseState(text: string): { state?: State; problems: string[] } {
   for (const key of FIELDS)
     if (!(key in r)) problems.push(`missing field "${key}"`)
 
-  if (r.version !== 3) problems.push(`unsupported version ${str(r.version)}`)
+  if (r.version !== 4) problems.push(`unsupported version ${str(r.version)}`)
 
   if (typeof r.started !== "string" || Number.isNaN(Date.parse(r.started)))
     problems.push("invalid started timestamp")
@@ -156,6 +189,15 @@ function parseState(text: string): { state?: State; problems: string[] } {
   )
     problems.push("invalid fix_rounds")
 
+  if (!isCount(r.critic_rounds, CRITIC_ROUNDS))
+    problems.push("invalid critic_rounds")
+
+  if (!isCount(r.gate_repairs, GATE_REPAIRS))
+    problems.push("invalid gate_repairs")
+
+  if (r.gate_passed !== null && !isGatePassed(r.gate_passed))
+    problems.push("invalid gate_passed")
+
   if (!isObject(r.steps)) problems.push("steps is not an object")
   else
     for (const [key, value] of Object.entries(r.steps as object)) {
@@ -171,16 +213,43 @@ function parseState(text: string): { state?: State; problems: string[] } {
 
   return {
     state: {
-      version: 3,
+      version: 4,
       started: r.started as string,
       base: r.base as string,
       steps,
       amendments: r.amendments as number,
       checks_from: r.checks_from as string | null,
       fix_rounds: r.fix_rounds as number,
+      critic_rounds: r.critic_rounds as number,
+      gate_repairs: r.gate_repairs as number,
+      gate_passed: r.gate_passed as GatePassed | null,
     },
     problems: [],
   }
+}
+
+function isCount(value: unknown, max: number): boolean {
+  return (
+    Number.isInteger(value) &&
+    (value as number) >= 0 &&
+    (value as number) <= max
+  )
+}
+
+function isGatePassed(value: unknown): boolean {
+  if (!isObject(value)) return false
+
+  const { head, commands, ...extra } = value as Record<string, unknown>
+
+  return (
+    !Object.keys(extra).length &&
+    typeof head === "string" &&
+    SHA.test(head) &&
+    Array.isArray(commands) &&
+    commands.length > 0 &&
+    commands.every((c) => typeof c === "string" && c !== "") &&
+    new Set(commands).size === commands.length
+  )
 }
 
 function str(value: unknown): string {
@@ -342,6 +411,20 @@ function checks(dir: string, state: State): object {
   return { range, slices, fix_rounds_left: FIX_ROUNDS - state.fix_rounds }
 }
 
+// The last commit touching anything outside .mise. The driver commits .mise
+// after every gate command, so keying on HEAD would forget what passed.
+function workHead(dir: string): string {
+  return git(dir, ["log", "-1", "--format=%H", "--", ".", ":!.mise"])
+}
+
+function gateView(dir: string, state: State): object {
+  const head = workHead(dir)
+  const passed =
+    head && state.gate_passed?.head === head ? state.gate_passed.commands : []
+
+  return { repairs_left: GATE_REPAIRS - state.gate_repairs, passed }
+}
+
 // The file the driver reads for a step, numbered by the step's place in the run.
 function stepFile(step: string): string {
   const n = String(ORDER.indexOf(step) + 1).padStart(2, "0")
@@ -386,6 +469,11 @@ function report(dir: string, rest: string[]): object {
       next_action === "step:execute" && !remaining.length
         ? checks(dir, state)
         : null,
+    critic:
+      next_action === "step:critic"
+        ? { rounds_left: CRITIC_ROUNDS - state.critic_rounds }
+        : null,
+    gate: next_action === "step:gate" ? gateView(dir, state) : null,
     amendments: state.amendments,
   }
 }
@@ -442,6 +530,9 @@ function unskip(dir: string, rest: string[]): object {
   if (state.steps[step] !== "skipped") fail(`${step} is not skipped`)
 
   state.steps[step] = null
+
+  if (step === "critic") state.critic_rounds = 0
+
   writeState(dir, state)
 
   return { step, state: null }
@@ -463,6 +554,60 @@ function fix(dir: string, rest: string[]): object {
   return { fix_rounds_left: FIX_ROUNDS - state.fix_rounds }
 }
 
+function openState(dir: string, step: string): State {
+  const { state } = loadState(dir)
+
+  if (nextAction(state, taskProgress(dir, state).remaining) !== `step:${step}`)
+    fail(`${step} is not open`)
+
+  return state
+}
+
+function critic(dir: string, rest: string[]): object {
+  if (rest.length) fail("usage: state.ts critic .mise")
+
+  const state = openState(dir, "critic")
+
+  if (state.critic_rounds >= CRITIC_ROUNDS)
+    fail(`all ${CRITIC_ROUNDS} critic rounds are spent`)
+
+  state.critic_rounds += 1
+  writeState(dir, state)
+
+  return { rounds_left: CRITIC_ROUNDS - state.critic_rounds }
+}
+
+function gate(dir: string, rest: string[]): object {
+  const [form, ...names] = rest
+
+  if (
+    !(form === "pass" && names.length && !names.includes("")) &&
+    !(form === "repair" && !names.length)
+  )
+    fail("usage: state.ts gate .mise pass <name>... | repair")
+
+  const state = openState(dir, "gate")
+
+  if (form === "repair") {
+    if (state.gate_repairs >= GATE_REPAIRS) fail("the gate repair is spent")
+
+    state.gate_repairs += 1
+  } else {
+    const head = workHead(dir)
+
+    if (!head) fail("no commit outside .mise to record the gate at")
+
+    const kept =
+      state.gate_passed?.head === head ? state.gate_passed.commands : []
+
+    state.gate_passed = { head, commands: [...new Set([...kept, ...names])] }
+  }
+
+  writeState(dir, state)
+
+  return gateView(dir, state)
+}
+
 // An amendment changes a recorded decision, so its tasks run through execute
 // and the owner reviews them. --critic sends them through the critic first.
 function amend(dir: string, rest: string[]): object {
@@ -479,6 +624,7 @@ function amend(dir: string, rest: string[]): object {
 
   if (critic) {
     state.steps.critic = null
+    state.critic_rounds = 0
     reopened.unshift("critic")
   }
 
@@ -502,6 +648,8 @@ function reopen(dir: string, state: State): string[] {
   }
 
   for (const step of reopened) state.steps[step] = null
+
+  state.gate_repairs = 0
 
   return reopened
 }
@@ -538,6 +686,8 @@ const COMMANDS: Record<string, Command | undefined> = {
   mark,
   unskip,
   fix,
+  critic,
+  gate,
   amend,
   push,
 }
@@ -546,6 +696,8 @@ const [cmd, dir, ...rest] = process.argv.slice(2)
 const command = COMMANDS[cmd ?? ""]
 
 if (!command || !dir)
-  fail("usage: state.ts <report|mark|unskip|fix|amend|push> <dir> [args]")
+  fail(
+    "usage: state.ts <report|mark|unskip|fix|critic|gate|amend|push> <dir> [args]",
+  )
 
 console.log(JSON.stringify(command(dir, rest), null, 2))

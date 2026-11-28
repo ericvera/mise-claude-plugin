@@ -1,6 +1,6 @@
 # mise — Claude Code workflow skills
 
-A Claude Code plugin that drives a piece of work, a bug fix or a feature, from description to shipped branch. One flow at every size. Steps the work does not need are skipped once you approve the proposal. Fresh-context Opus subagents read the code, plan, build mocks, implement, review, critique and run your quality commands. The driver, on your session model, talks with you and routes the work, and reads no code itself.
+A Claude Code plugin that drives a piece of work, a bug fix or a feature, from description to shipped branch. One flow at every size. Steps the work does not need are skipped once you approve the proposal. Fresh-context Opus subagents read the code, plan, build mocks, implement, review and critique, and a Sonnet subagent runs your quality commands. The driver, on your session model, talks with you and routes the work, hands spec, critic, execute and gate each to an Opus step subagent that runs its subagents, and reads no code itself.
 
 The name comes from _mise en place_, the kitchen practice of preparing everything before cooking starts.
 
@@ -32,10 +32,11 @@ Assumes [auto mode](https://code.claude.com/docs/en/permission-modes). The skill
 | `/mise:next some description` | Start a bug fix or feature from that description    |
 | `/mise:next your reply`       | Answer the run while it waits for you               |
 | `/mise:next setup`            | (Re)run project configuration                       |
+| `/mise:next cleanup`          | Run `## Cleanup` after close                        |
 
 ## Configuration
 
-Setup writes `.claude/mise-config.md`. `## Quality commands` is required, and holds Check and Unit tests, inferred from your package manifest for you to confirm. `## Mock conditions` and `## Skills & guides` are optional. [setup.md](skills/next/setup.md) defines each section. Anything else in `.claude/mise-config.md` is called out once per conversation, before a run starts, with an offer to remove it, and setup removes it.
+Setup writes `.claude/mise-config.md`. `## Quality commands` is required, and holds Check and Unit tests, inferred from your package manifest for you to confirm. `## Mock conditions`, `## Skills & guides` and `## Cleanup` are optional. [setup.md](skills/next/setup.md) defines each section. Anything else in `.claude/mise-config.md` is called out once per conversation, before a run starts, with an offer to remove it, and setup removes it.
 
 Nothing else is configurable. Work in flight lives in `.mise/` on its branch, committed as it goes so any checkout resumes it. New branches are `feat/<slug>` or `fix/<slug>`.
 
