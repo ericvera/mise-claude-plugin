@@ -4,7 +4,7 @@ description: |
   Runs the next step in the mise workflow. Use when the user reports a
   bug or defect to fix, asks what to work on next, or wants to start or
   continue work on a feature.
-argument-hint: "[setup | what to work on | your reply]"
+argument-hint: "[setup | cleanup | what to work on | your reply]"
 disable-model-invocation: true
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/state.ts push .mise)
 ---
@@ -17,6 +17,7 @@ You are the **driver**. Read the state, run the step it names or hand spec, crit
 
 - Empty → continue the work in flight, or start new work.
 - `setup` → run `${CLAUDE_SKILL_DIR}/setup.md`, then stop.
+- `cleanup` → run `${CLAUDE_SKILL_DIR}/cleanup.md`, then stop.
 - Anything else → a description, either new work or the owner's reply while work is in flight.
 
 ## Load

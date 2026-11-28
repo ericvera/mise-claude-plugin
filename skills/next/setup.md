@@ -23,6 +23,10 @@ The file holds values only, never this file's prose, because every step and ever
 ## Skills & guides
 
 - ui-verify (skill, required): after any UI change, before reporting done
+
+## Cleanup
+
+- Run `yarn wt:rm` to remove this worktree
 ```
 
 Required:
@@ -33,6 +37,7 @@ Optional. Omit what does not apply. A body is inline values or a pointer to a pr
 
 - **Mock conditions** holds bulleted conditions deciding whether the goals step builds a mock.
 - **Skills & guides** holds one entry per line, `name-or-path (skill|doc[, required]): when to use`. `required` means it must never be bypassed.
+- **Cleanup** holds the steps or command that `/mise:next cleanup` carries out after close to close out the worktree.
 
 ## Interview
 
