@@ -5,6 +5,7 @@
 - 01_01 State engine v4 (`skills/next/scripts/state.ts`, `state.test.ts`, `plugin.json` → 3.1.0): persists critic rounds, gate repairs and gate-passed commands; new `critic` and `gate pass|repair` commands; `report` gains `critic`/`gate`. Verify: `yarn test` (43 pass), v3 state fails `unsupported version 3`.
 - 01_02 Driver record and `/clear` line (`SKILL.md`, `04-critic.md`, `05-execute.md`, `07-gate.md`, `CLAUDE.md`): `.mise/driver.md` holds `## Critic`, `## Defects`, `## Stopped`, `## Close`; every in-flight stop ends with the safe-to-`/clear` line; bare `/mise:next` re-prints a pending stop. Verify: read the walks (a)–(f) in the task against the prose.
 - 01_03 Cheaper subagent startup (`agents/runner.md`, `agents/critic.md`, `README.md`): runner on sonnet with `omitClaudeMd: true`; critic `disallowedTools` adds `mcp__*`; README line 3 and step 4 updated. Verify: `grep -n "^model:\|^omitClaudeMd:\|^disallowedTools:" agents/*.md`.
+- 02_01 Step agent (`agents/step.md`, `SKILL.md`, `07-gate.md`, `README.md`): the driver hands spec, critic, execute and gate to a `mise:step` subagent that spawns the mise agents itself and returns one status line or `Stop:`; gate split into `## Rebase` (driver) and `## Run`; `No Agent tool` falls back to the driver. Verify: `git log --oneline 73badc4..HEAD -- agents skills README.md`.
 - 01_04 Close from review (`08-close.md`): close reads `review.md` and `## Close` before `git rm`; PR description comes from `review.md`. Verify: `git diff origin/main -- skills/next/steps/08-close.md`.
 
 ## Open assumptions
@@ -28,4 +29,4 @@
 
 ## Amendments
 
-None.
+- 2026-11-27 Unattended steps run in a step subagent, since `/clear` cannot be triggered programmatically — tasks: 02_01.
