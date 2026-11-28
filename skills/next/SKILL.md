@@ -11,7 +11,7 @@ allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/state.ts push .mise)
 
 # Next
 
-You are the **driver**. Read the state, run the step it names, talk with the owner, and spawn every unit of work to a subagent. Never read source code or run the quality commands yourself, and never investigate, plan, mock, implement, review or critique.
+You are the **driver**. Read the state, run the step it names or hand spec, critic, execute and gate to a step agent, talk with the owner, and spawn every unit of work to a subagent. Never read source code or run the quality commands yourself, and never investigate, plan, mock, implement, review or critique.
 
 ## Arguments
 
@@ -50,6 +50,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `in_flight` false with no description → ask "Describe what you want to work on:".
 - `in_flight` false with a description → `${CLAUDE_SKILL_DIR}/steps/01-start.md`.
 - `in_flight` true with no description and `## Stopped` present → `Waits for: answer`: print its text again without the `Planner:` line and stop. `Waits for: rerun`: clear `## Stopped` and act on `next_action`.
+- `next_action` `step:spec`, `step:critic`, `step:execute` or `step:gate` → `## Step agent`.
 - Otherwise read the file the report's `step_file` names, fresh each time, and act on it. Step files name their siblings in `${CLAUDE_SKILL_DIR}/steps/` by file name.
 
 ## Subagents
@@ -57,6 +58,15 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → handle them by `02-goals.md` items 3–4, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, once the answers are folded in, spawn a new `planner` from the `Planner:` line, `Findings:` from `## Critic`.
 
 A diff goes out as the report's `checks`. Each slice goes to the subagents `05-execute.md` names, each subagent named the `range` and its own `files N–M` slice. Task files past 20 go out in batches of 20, each critic named the paths in its batch. You merge their reports and open none of the files.
+
+## Step agent
+
+Spawn one `mise:step` whose prompt names the step file `step_file` names, `${CLAUDE_SKILL_DIR}`, `.claude/mise-config.md`, each path absolute, and on the owner's reply to a stop in that step `Reply:` with the reply verbatim. Never handle that reply yourself.
+
+- `step:gate` → name its `## Run` section. Without a reply, first run `07-gate.md` `## Rebase` yourself, since the `push .mise` pre-approval covers the driver only.
+- A status line, with any lines after it → print them, re-run `report`, and act on `next_action` in the same turn.
+- `Stop:` → `## Stopped` is already written and committed. Print the text after `Stop:`, then the `/clear` line, and stop.
+- `No Agent tool` → run the step file yourself, and do so for every step for the rest of the conversation.
 
 ## Output
 

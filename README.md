@@ -1,6 +1,6 @@
 # mise — Claude Code workflow skills
 
-A Claude Code plugin that drives a piece of work, a bug fix or a feature, from description to shipped branch. One flow at every size. Steps the work does not need are skipped once you approve the proposal. Fresh-context Opus subagents read the code, plan, build mocks, implement, review and critique, and a Sonnet subagent runs your quality commands. The driver, on your session model, talks with you and routes the work, and reads no code itself.
+A Claude Code plugin that drives a piece of work, a bug fix or a feature, from description to shipped branch. One flow at every size. Steps the work does not need are skipped once you approve the proposal. Fresh-context Opus subagents read the code, plan, build mocks, implement, review and critique, and a Sonnet subagent runs your quality commands. The driver, on your session model, talks with you and routes the work, hands spec, critic, execute and gate each to an Opus step subagent that runs its subagents, and reads no code itself.
 
 The name comes from _mise en place_, the kitchen practice of preparing everything before cooking starts.
 
