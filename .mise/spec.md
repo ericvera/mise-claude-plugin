@@ -105,6 +105,15 @@ A planner's `Questions:` go to `goals.md` `## Open questions` before they are as
 
 Nothing is removed.
 
+### No critic wait (amendment 2026-11-28)
+
+Replaces the `unaddressed` status and the critic's last-round owner stop above (What, `## Critic`, its entry rules, the `04-critic.md` bullet, and the README critic wait under Docs and version):
+
+- The round recorded while the report's `critic.rounds_left` is 1 marks each new blocking finding `declined` in `## Critic` and adds it to a new `driver.md` section `## Open findings`, then `critic .mise` runs; with no `accepted` lines the entry rules mark the critic done. No owner stop.
+- `## Open findings` is written by `04-critic.md` and read by `06-review.md`, which lists it in `review.md` with the open assumptions; close's PR description carries it from there. No critic pass clears it (entry rule 1 clears only `## Critic`, also on an amendment's pass), so it lasts until close removes `.mise`. `SKILL.md` `## Driver record` lists it.
+- `04-critic.md` entry rules become: 1 `rounds_left` 5 → clear `## Critic`; 2 `accepted` lines → planner; 3 `rounds_left` 0 → `mark .mise critic done`; 4 otherwise the next round. `unaddressed` is removed everywhere.
+- `README.md` drops the critic clause from the waits sentence and from step 4. Version stays 3.1.0 (unreleased).
+
 ## Hard-to-undo
 
 - `.workflow-state` schema v3 → v4, migrated on read (amendment 2026-11-27, `03_01_migrate_v3_state.md`): a v3 run in flight continues with `critic_rounds` 0, `gate_repairs` 0 and `gate_passed` null, so its critic and gate counts restart. One-way: once any command writes the migrated state as v4, plugin 3.0.2 can no longer read it (`unsupported version 4`); restore the last v3 `mise:` checkpoint commit of `.workflow-state` to go back.
@@ -122,6 +131,7 @@ Nothing is removed.
 | `02_01_step_agent.md` | Amendment 2026-11-27: new `mise:step` agent runs spec, critic, execute and gate as nested-subagent orchestrator; driver dispatches it, keeps gate rebase/push and owner stops; `07-gate.md` split into `## Rebase` and `## Run`; README line 3 | `agents/step.md`, `skills/next/SKILL.md`, `skills/next/steps/07-gate.md`, `README.md` |
 | `03_01_migrate_v3_state.md` | Amendment 2026-11-27: a version 3 `.workflow-state` is read as version 4 (`critic_rounds` 0, `gate_repairs` 0, `gate_passed` null) instead of failing, with a test | `skills/next/scripts/state.ts`, `skills/next/scripts/state.test.ts` |
 | `04_01_cleanup_command.md` | Amendment 2026-11-27: optional config section `## Cleanup`; close ends with a `/mise:next cleanup` hint when it is set; new `cleanup` argument carries the instructions out after close; setup offers it; README config list and Usage row | `skills/next/cleanup.md`, `skills/next/SKILL.md`, `skills/next/steps/08-close.md`, `skills/next/setup.md`, `README.md` |
+| `05_01_no_critic_wait.md` | Amendment 2026-11-28: the last critic round's new blocking findings are marked `declined`, kept in `driver.md` `## Open findings` and carried into `review.md`; critic done with no owner stop; `unaddressed` removed; README drops the critic wait | `skills/next/steps/04-critic.md`, `skills/next/steps/06-review.md`, `skills/next/SKILL.md`, `README.md` |
 
 ## Assumptions
 
@@ -137,3 +147,4 @@ Nothing is removed.
 - 2026-11-27 Unattended steps run in a step subagent: the driver hands each step that needs no owner (spec, critic, execute, gate) to one subagent that runs that step file, spawns the mise agents itself (nested subagents, up to three layers per https://code.claude.com/docs/en/sub-agents.md), and returns one status line or the stop to put to the owner; the driver keeps the goals and review conversations and owner stops — `/clear` cannot be triggered programmatically, so the persisted state alone does not shrink driver context on unattended runs — tasks: new
 - 2026-11-27 A version 3 `.workflow-state` migrates to version 4 on read (`critic_rounds` 0, `gate_repairs` 0, `gate_passed` null) instead of failing `unsupported version 3`, with a test — runs in flight when the plugin updates to 3.1.0 would otherwise be stranded; the migration is cheap and only restarts an old run's critic and gate counts — tasks: new
 - 2026-11-27 Optional config section `Cleanup` holds instructions (prose steps or a command, e.g. run `yarn wt:rm`) for closing out the worktree; when it is set, close ends with a hint line that `/mise:next cleanup` runs them, and `/mise:next cleanup` (a new argument, after close) carries them out as the run's last action, printing its final line before any step that deletes the session's directory; unset → no hint, and the argument says there is nothing to run — the owner wants worktrees closed out after ship on their explicit say-so; removing a worktree deletes the session's directory, so nothing can follow it; "close" is already a step name — tasks: 04_01 (rewritten)
+- 2026-11-28 No critic wait: when the last critic round still raises new blocking findings, mark them `declined` in `## Critic`, carry them into `review.md` as open findings, and mark critic done — no owner stop; README drops the critic wait — the owner wants unattended runs, and the review stage already puts open findings in front of them — tasks: new
