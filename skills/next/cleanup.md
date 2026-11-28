@@ -2,7 +2,7 @@
 
 Run `report`. `in_flight` true → "Work is in flight on this branch — cleanup runs after close." Stop.
 
-No `.claude/mise-config.md`, or no `## Cleanup` in it → "Nothing to run: `.claude/mise-config.md` has no `## Cleanup`." Stop.
+No `## Cleanup` in `.claude/mise-config.md` (or no config) → say there is nothing to run, and stop.
 
 Refuse while either of these holds, report each that applies, and stop. `in_flight` false does not mean close's push succeeded, and removing the worktree or branch would lose this work.
 
