@@ -42,12 +42,12 @@ Nothing else is configurable. Work in flight lives in `.mise/` on its branch, co
 
 ## How it works
 
-One piece of work per branch, eight steps in order. The run waits for you at **goals** and **review**, at the blocking findings left when the **critic**'s rounds run out, at the unrecognized config question, and whenever it needs an answer only you hold. Otherwise it stops only when something fails.
+One piece of work per branch, eight steps in order. The run waits for you at **goals** and **review**, at the unrecognized config question, and whenever it needs an answer only you hold. Otherwise it stops only when something fails.
 
 1. **start** turns your description into `goals.md`, on its own branch.
 2. **goals** has an `investigator` read the code, asks the questions where a decision is yours, adds an HTML mock when `## Mock conditions` match, then gives you a proposal of at most 3 lines to approve.
 3. **spec** has a `planner` write a design and one file per task, when the work outgrows one implementer or touches anything hard to undo.
-4. **critic** runs rounds over the spec, when there is one, and puts to you any blocking findings left when its rounds run out.
+4. **critic** runs rounds over the spec, when there is one.
 5. **execute** runs an `implementer` per task, then `reviewer`s over the whole diff at once, with fix rounds.
 6. **review** gives you `review.md`, which says what changed and how to verify it. Give feedback in chat, or as Delta Review notes where the `delta:review-notes` skill is installed. A changed decision becomes an amendment that adds tasks instead of restarting the run. Feedback you keep repeating can become an entry in `.claude/common-oversights.md`, which implementers follow and reviewers enforce.
 7. **gate** rebases the branch onto the latest remote base and force-pushes it with lease, then runs Check, Unit tests and any required e2e suite.

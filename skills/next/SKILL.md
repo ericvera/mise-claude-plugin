@@ -44,6 +44,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `## Close` → an owner instruction for the close step, written when the owner gives it, acted on by `08-close.md`.
 - `## Critic` → the critic's findings, acted on by `04-critic.md` and `## Subagents`.
 - `## Defects` → the open defects of a fix loop, acted on by `05-execute.md` and `07-gate.md`.
+- `## Open findings` → blocking findings the critic's rounds ran out on, written by `04-critic.md`, acted on by `06-review.md`.
 - `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
 ## Route
