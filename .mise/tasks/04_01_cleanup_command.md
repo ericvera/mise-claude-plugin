@@ -29,7 +29,8 @@ Add an optional `.claude/mise-config.md` section `## Cleanup` holding instructio
 - Design decisions (spec.md `### Cleanup (amendment 2026-11-27)`):
   - Close never runs the instructions. Worktrees are closed out only on the owner's explicit `/mise:next cleanup`.
   - Close prints the hint only when the push and pull request (or the `driver.md` `## Close` instruction in their place) succeeded and config `## Cleanup` is set.
-  - `cleanup`: `in_flight` true → refuse (work is in flight; cleanup runs after close) and stop. No config file or no `## Cleanup` → say there is nothing to run and stop. Otherwise carry out the instructions in order as the last action.
+  - `cleanup`: `in_flight` true → refuse (work is in flight; cleanup runs after close) and stop. No config file or no `## Cleanup` → say there is nothing to run and stop. The tree is dirty (`git status --porcelain` non-empty) or HEAD is not on its upstream (no upstream, or `git rev-list @{u}..HEAD` non-empty) → refuse, report which, and stop. Otherwise carry out the instructions in order as the last action.
+  - Why the git check: `in_flight` false does not mean close succeeded. Close commits `mise: close` before `git push`, so after a failed push `report` already says `in_flight` false, and it says the same on a branch where mise never ran. Instructions that remove the worktree or branch would then lose uncommitted changes and unpushed commits.
   - The final status line (`cleanup: <what ran> — <result>`) is printed before any step that may delete the session's directory, because nothing can be printed after it.
   - A step fails → report the step and its output, run none of the rest, leave the worktree as it is.
   - No `/clear` line and no `## Stopped` for cleanup: no run is in flight.
@@ -46,10 +47,12 @@ none
 1. `skills/next/cleanup.md` (new), titled `# Cleanup`, along these lines:
    - Run `report`. `in_flight` true → "Work is in flight on this branch — cleanup runs after close." Stop.
    - No `.claude/mise-config.md` or no `## Cleanup` in it → "Nothing to run: `.claude/mise-config.md` has no `## Cleanup`." Stop.
+   - `git status --porcelain` prints anything → "The tree has uncommitted changes — commit or discard them, then run cleanup." Stop. No upstream for HEAD, or `git rev-list @{u}..HEAD` prints anything → "HEAD is not pushed to its upstream — push it, then run cleanup." Stop. Report each that applies. Give the one-line reason: `in_flight` false does not mean close's push succeeded, and removing the worktree or branch would lose this work.
    - Otherwise carry out its instructions in order, as this invocation's last action. Print the status line `cleanup: <what ran> — <result>` before any step that may delete this session's directory (such as removing the worktree), since nothing can be printed after it.
    - A step fails → report the step and its output, run none of the rest, and leave the worktree as it is.
+   - Cleanup's output ends without the `/clear` line, so the owner is not told `/mise:next` resumes from a removed worktree. Say so in `cleanup.md` without quoting the `/clear` line's text (e.g. "End without the `/clear` line.").
 2. `skills/next/SKILL.md`: `argument-hint` becomes `"[setup | cleanup | what to work on | your reply]"`. In `## Arguments`, after the `setup` bullet, add `` - `cleanup` → run `${CLAUDE_SKILL_DIR}/cleanup.md`, then stop. `` Change nothing else.
-3. `skills/next/steps/08-close.md`: name the file in the existing `## Close` mention in the second sentence ("unless `driver.md` `## Close` says otherwise"). Append: "Once those succeed and `.claude/mise-config.md` has a `## Cleanup`, end with a line saying `/mise:next cleanup` runs it." Do not mention the `/clear` line.
+3. `skills/next/steps/08-close.md`: name the file in the existing `## Close` mention in the second sentence ("unless `driver.md` `## Close` says otherwise"). Append: "Once the push and pull request, or the `driver.md` `## Close` instruction in their place, succeed and `.claude/mise-config.md` has a `## Cleanup`, end with a line saying `/mise:next cleanup` runs it." Do not mention the `/clear` line.
 4. `skills/next/setup.md`: in the Config shape example, add after `## Skills & guides`:
    ```markdown
    ## Cleanup
@@ -62,7 +65,7 @@ none
 ## Gotchas
 
 - Do not run the instructions from close, and do not put the cleanup mechanics in `SKILL.md` or `08-close.md`; they live once, in `cleanup.md`.
-- Do not restate the `/clear` line's text anywhere, and do not add it to cleanup.
+- Do not restate the `/clear` line's text anywhere. `cleanup.md` says its output ends without the `/clear` line, naming it by that term only.
 - Do not add to `SKILL.md` `allowed-tools`.
 - Re-read each file right before editing it and use exact-string edits; never rewrite an existing file whole.
 - Run `yarn prettier --write` on the five files only, never `.`-wide.
@@ -71,9 +74,9 @@ none
 ## Verification
 
 No test covers skill prose. Run `yarn prettier --check .`, `yarn typecheck` and `yarn test`; all must pass. Substitute checks:
-- `cat skills/next/cleanup.md` shows the in-flight refusal, the nothing-to-run case, the final status line before any deleting step, and the failure clause leaving the worktree, with no `/clear` text and no `${CLAUDE_SKILL_DIR}`.
+- `cat skills/next/cleanup.md` shows the in-flight refusal, the nothing-to-run case, the dirty-tree and not-on-upstream refusals (`git status --porcelain`, `git rev-list @{u}..HEAD`, no upstream) before any instruction runs, the final status line before any deleting step, and the failure clause leaving the worktree, and the rule that it ends without the `/clear` line, with no `/clear` line text and no `${CLAUDE_SKILL_DIR}`.
 - `grep -n "cleanup" skills/next/SKILL.md` finds only the `argument-hint` and the `## Arguments` bullet.
-- `grep -n "Close\|Cleanup" skills/next/steps/08-close.md` shows `driver.md` `## Close` named with its file, and the hint sentence conditioned on success and config `## Cleanup`.
+- `grep -n "Close\|Cleanup" skills/next/steps/08-close.md` shows `driver.md` `## Close` named with its file, and the hint sentence conditioned on the push and pull request or the `## Close` instruction in their place succeeding, and on config `## Cleanup`.
 - `grep -n "Cleanup" skills/next/setup.md` finds the section in the Config shape example after Skills & guides, and in the Optional list.
 - `git diff README.md` shows only the Usage row (plus prettier's table realignment) and the Configuration sentence.
 - `git diff .claude-plugin/plugin.json` is empty.
