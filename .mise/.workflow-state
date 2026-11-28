@@ -11,6 +11,6 @@
     "gate": null
   },
   "amendments": 1,
-  "checks_from": "f752fca6590679af9ae1d485b21887a8717e741a",
-  "fix_rounds": 1
+  "checks_from": "950a30178def97b2657f42e24d9cc631444cc6d8",
+  "fix_rounds": 2
 }
