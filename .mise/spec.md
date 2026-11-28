@@ -109,6 +109,7 @@ Nothing is removed.
 | `01_02_driver_record.md` | Skill files use the engine's new commands and `driver.md`, and print the `/clear` line | `skills/next/SKILL.md`, `skills/next/steps/04-critic.md`, `skills/next/steps/05-execute.md`, `skills/next/steps/07-gate.md`, `CLAUDE.md` |
 | `01_03_agent_startup.md` | Runner on sonnet without CLAUDE.md; critic withholds MCP; README wording (runner, critic's last-round wait) | `agents/runner.md`, `agents/critic.md`, `README.md` |
 | `01_04_close_from_review.md` | Close reads `review.md` and `driver.md` `## Close` before `.mise` is removed: PR description from `review.md`, push and PR unless `## Close` says otherwise | `skills/next/steps/08-close.md` |
+| `02_01_step_agent.md` | Amendment 2026-11-27: new `mise:step` agent runs spec, critic, execute and gate as nested-subagent orchestrator; driver dispatches it, keeps gate rebase/push and owner stops; `07-gate.md` split into `## Rebase` and `## Run`; README line 3 | `agents/step.md`, `skills/next/SKILL.md`, `skills/next/steps/07-gate.md`, `README.md` |
 
 ## Assumptions
 
@@ -119,3 +120,6 @@ Nothing is removed.
   4. Batch review feedback into one reply; every reply reprocesses the driver's whole context.
   5. Keep `CLAUDE.md` files and the memory index short, and Skills & guides conditions narrow: every subagent but the runner loads the first, and matching entries reach every task.
   6. Read a `/usage` share as how much usage the row applies to, not what acting on it saves.
+
+## Amendments
+- 2026-11-27 Unattended steps run in a step subagent: the driver hands each step that needs no owner (spec, critic, execute, gate) to one subagent that runs that step file, spawns the mise agents itself (nested subagents, up to three layers per https://code.claude.com/docs/en/sub-agents.md), and returns one status line or the stop to put to the owner; the driver keeps the goals and review conversations and owner stops — `/clear` cannot be triggered programmatically, so the persisted state alone does not shrink driver context on unattended runs — tasks: new

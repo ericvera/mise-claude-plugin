@@ -6,11 +6,11 @@
     "goals": "done",
     "spec": "done",
     "critic": "done",
-    "execute": "done",
+    "execute": null,
     "review": null,
     "gate": null
   },
-  "amendments": 0,
-  "checks_from": "4dea73702c23d2c18b77fd7b02c5cab6892142e8",
-  "fix_rounds": 2
+  "amendments": 1,
+  "checks_from": "73badc48b25a4ae1605f85d5de00b07f23ffa755",
+  "fix_rounds": 0
 }
