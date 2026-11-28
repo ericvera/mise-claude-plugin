@@ -11,4 +11,4 @@ On entry, in this order:
 Each round, spawn a round of `critic`s over `spec.md`, or, after `amend .mise --critic`, over that amendment's task files alone, each prompt also naming it as `Amendment:`. Then:
 
 - No blocking finding not already in `## Critic` → `mark .mise critic done`.
-- Otherwise record its new blocking findings under `## Critic`, one line each, `<round> — <finding> — accepted|declined`, or `unaddressed` in place of the verdict when the report's `critic.rounds_left` is 1. Then run `critic .mise`, re-run `report`, and apply the entry rules.
+- Otherwise record its new blocking findings under `## Critic`, one line each, `<round> — <finding> — accepted|declined`, or `unaddressed` in place of the verdict when the report's `critic.rounds_left` is 1. Then run `critic .mise` and apply the entry rules.
