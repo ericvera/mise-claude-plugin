@@ -55,6 +55,7 @@ const FIELDS = (
   "version started base steps amendments checks_from fix_rounds " +
   "critic_rounds gate_repairs gate_passed"
 ).split(" ")
+const V4_FIELDS = ["critic_rounds", "gate_repairs", "gate_passed"]
 
 const FIX_ROUNDS = 2
 const CRITIC_ROUNDS = 5
@@ -129,8 +130,8 @@ function defaultBranch(dir: string): string {
   return ref.replace(/^origin\//, "")
 }
 
-// The engine is the only writer, so any deviation is a hand edit or another
-// version's file, reported broken rather than repaired by inference.
+// A version 3 file is upgraded in memory. Any other deviation is a hand edit or
+// another version's file, reported broken rather than repaired by inference.
 function parseState(text: string): { state?: State; problems: string[] } {
   let data: unknown
 
@@ -142,9 +143,22 @@ function parseState(text: string): { state?: State; problems: string[] } {
 
   if (!isObject(data)) return { problems: ["state file is not a JSON object"] }
 
-  const r = data as Record<string, unknown>
+  let r = data as Record<string, unknown>
   const problems: string[] = []
   const steps = emptySteps()
+
+  if (r.version === 3) {
+    const added = V4_FIELDS.filter((key) => key in r)
+    for (const key of added) problems.push(`unknown field "${key}"`)
+    if (!added.length)
+      r = {
+        ...r,
+        version: 4,
+        critic_rounds: 0,
+        gate_repairs: 0,
+        gate_passed: null,
+      }
+  }
 
   for (const key of Object.keys(r))
     if (!FIELDS.includes(key)) problems.push(`unknown field "${key}"`)

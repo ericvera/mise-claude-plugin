@@ -707,6 +707,36 @@ test("critic: unskip critic resets its rounds", () => {
   assert.deepEqual(ok("report", dir).critic, { rounds_left: 5 })
 })
 
+test("report: a version 3 state file migrates to version 4", () => {
+  const dir = atCritic()
+  ok("critic", dir)
+
+  const file = join(dir, ".workflow-state")
+  const { critic_rounds, gate_repairs, gate_passed, ...rest } = state(dir)
+  const v3 = { ...rest, version: 3 }
+  const raw = JSON.stringify(v3, null, 2) + "\n"
+  writeFileSync(file, raw)
+
+  const report = ok("report", dir)
+  assert.equal(report.next_action, "step:critic")
+  assert.deepEqual(report.critic, { rounds_left: 5 })
+  assert.equal(readFileSync(file, "utf8"), raw)
+
+  assert.deepEqual(ok("critic", dir), { rounds_left: 4 })
+  assert.deepEqual(state(dir), {
+    ...v3,
+    version: 4,
+    critic_rounds: 1,
+    gate_repairs: 0,
+    gate_passed: null,
+  })
+
+  writeFileSync(file, JSON.stringify({ ...v3, critic_rounds: 0 }))
+  const { error } = fails("report", dir)
+  assert.match(error, /broken/)
+  assert.match(error, /unknown field "critic_rounds"/)
+})
+
 // --- gate ---------------------------------------------------------------------
 
 // A run with no spec at the gate step, its work committed unless told otherwise.
@@ -903,11 +933,12 @@ test("report: state files that break the schema are errors", () => {
     gate_passed: null,
   }
   const sha = "a".repeat(40)
-  const v3 = { ...good, version: 3 }
+  const v5 = { ...good, version: 5 }
 
   for (const bad of [
     { ...good, version: 2 },
-    v3,
+    { ...good, version: 3 },
+    v5,
     { ...good, critic_rounds: 6 },
     { ...good, critic_rounds: -1 },
     { ...good, gate_repairs: 2 },
@@ -938,7 +969,7 @@ test("report: state files that break the schema are errors", () => {
     const { error } = fails("report", dir)
     assert.match(error, /broken/, `expected broken: ${JSON.stringify(bad)}`)
     assert.match(error, /checkpoint commit/)
-    if (bad === v3) assert.match(error, /unsupported version 3/)
+    if (bad === v5) assert.match(error, /unsupported version 5/)
   }
 })
 
