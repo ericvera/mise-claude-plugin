@@ -36,7 +36,7 @@ Assumes [auto mode](https://code.claude.com/docs/en/permission-modes). The skill
 
 ## Configuration
 
-Setup writes `.claude/mise-config.md`. `## Quality commands` is required, and holds Check and Unit tests, inferred from your package manifest for you to confirm. `## Mock conditions`, `## Skills & guides`, `## Code review`, `## Hands-off` and `## Cleanup` are optional. `## Code review` with an effort level also runs Claude Code's built-in `code-review` skill in every round of **execute**. `## Hands-off` with `Bug fixes` runs each bug fix on a `fix/<slug>` branch small enough to skip **spec** as a hands-off run, an experiment. [setup.md](skills/next/setup.md) defines each section.
+Setup writes `.claude/mise-config.md`. `## Quality commands` is required, and holds Check and Unit tests, inferred from your package manifest for you to confirm. `## Mock conditions`, `## Skills & guides`, `## Code review`, `## Simplify`, `## Hands-off` and `## Cleanup` are optional. `## Code review` with an effort level also runs Claude Code's built-in `code-review` skill in every round of **execute**. `## Simplify` runs Claude Code's built-in `simplify` skill once before the reviewers in **execute**, an experiment. `## Hands-off` with `Bug fixes` runs each bug fix on a `fix/<slug>` branch small enough to skip **spec** as a hands-off run, an experiment. [setup.md](skills/next/setup.md) defines each section.
 
 Nothing else is configurable. Work in flight lives in `.mise/` on its branch, committed at the end of each step and at each stop, so a checkout resumes from the last of those. New branches are `feat/<slug>` or `fix/<slug>`.
 
@@ -48,7 +48,7 @@ One piece of work per branch, eight steps in order. The run waits for you at **g
 2. **goals** has an `investigator` read the code, asks the questions where a decision is yours, adds an HTML mock when `## Mock conditions` match, then gives you a proposal of at most 3 lines to approve.
 3. **spec** has a `planner` write a design and one file per task, when the work outgrows one implementer or touches anything hard to undo.
 4. **critic** runs rounds over the spec, when there is one.
-5. **execute** runs an `implementer` per task, then a `reviewer` and a `coverage` reviewer on every slice of the diff at once, plus `code-review` when `## Code review` is set, with fix rounds that fix minor findings too. Minor findings left open go into `review.md`.
+5. **execute** runs an `implementer` per task, then `simplify` once when `## Simplify` is set, then a `reviewer` and a `coverage` reviewer on every slice of the diff at once, plus `code-review` when `## Code review` is set, with fix rounds that fix minor findings too. Minor findings left open, and what `simplify` did, go into `review.md`.
 6. **review** gives you `review.md`, which says what changed and how to verify it. Give feedback in chat, or as Delta Review notes where the `delta:review-notes` skill is installed. A changed decision becomes an amendment that adds tasks instead of restarting the run. Feedback you keep repeating can become an entry in `.claude/common-oversights.md`, which implementers follow and reviewers enforce.
 7. **gate** rebases the branch onto the latest remote base and force-pushes it with lease, then runs Check, Unit tests and any required e2e suite.
 8. **close** pushes the branch and opens a pull request, unless you asked for something else.
