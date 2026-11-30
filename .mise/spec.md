@@ -51,3 +51,8 @@ none
 | `01_02_hands-off-bug-fixes.md` | Adds the `## Hands-off` config section and the hands-off bug-fix run          | `skills/next/setup.md`, `skills/next/SKILL.md`, `skills/next/steps/02-goals.md`, `skills/next/steps/05-execute.md`, `skills/next/steps/06-review.md` |
 | `01_03_readme-and-version.md` | Updates `README.md` for the new section and waits, bumps version to 3.2.0     | `README.md`, `.claude-plugin/plugin.json`                                                                             |
 | `01_04_investigator-plausible-fixes.md` | Has the investigator report each plausible fix with different behavior for a bug fix | `agents/investigator.md` |
+| `02_01_driver-runs-spec.md` | The driver runs the spec step itself; only critic, execute and gate go to a step agent | `skills/next/SKILL.md`, `README.md` |
+
+## Amendments
+
+- 2026-11-30 The driver runs the spec step itself; the step agent runs only critic, execute and gate — the spec step only spawns one planner, so a step agent costs far more than the driver context it saves — tasks: 02_01
