@@ -27,10 +27,19 @@ Feature work, nothing to reproduce. Paths are relative to the repository root.
 - Hands-off bug runs are turned on by a config value in `.claude/mise-config.md`, not by an argument or automatically. This is an experiment ("for now").
 - A hands-off bug run still stops when: the bug cannot be reproduced, the investigation finds two or more plausible fixes with different behavior, fix rounds run out, a rebase conflict, or the fix is too big to skip spec.
 - The `/clear` line is dropped at every stop. After close only, the run ends with: "This run is done — `/clear` before starting the next one."
+- Updates in the main session are one or two plain sentences per step, written as a team ("we") reporting to a manager: what got done, anything that went differently than planned, what is next. A step that passed with nothing notable prints nothing. Every stop is a short brief: done so far, what we need from you, what happens after you answer.
 
-## Open questions
+## Assumptions
 
-1. What shape do the updates take?
-   - a. One or two plain sentences per step, from the team ("we"): what got done, anything that went differently than planned, what is next.
-   - b. a, but silent for a step that passed with nothing notable.
-   - c. a, and every stop is a short brief: done so far, what we need from you, what happens after you answer.
+- The hands-off value is a new optional section in `.claude/mise-config.md`, defined in `setup.md`'s Config shape and asked about in setup. The spec names it.
+- Hands-off applies only to a run the start step classifies as a bug fix. In it the driver approves goals and ends review itself, and the pull request is where the owner reviews.
+- "Really ambiguous" means exactly the stops listed under Answers, plus the existing "a value only the owner holds".
+- The new voice covers the driver, the step agent's report and cleanup's output. Questions keep the numbered, lettered format with the `Recommend:` line.
+- A brief is what gets persisted under `## Stopped`.
+- `README.md` is updated for the new config section and the changed waits, and `version` goes to 3.2.0.
+
+## Proposal
+
+- Issue: the `/clear` line is noise now that step agents keep the driver small, bug fixes wait on approvals they rarely need, and the main session reads like a status log.
+- Approach: drop the `/clear` line except one reworded line after close; add a config-enabled hands-off path for bug fixes that runs through to the pull request and stops only on the listed ambiguities; rewrite the output rules as team updates, silent when nothing is notable, with a brief at each stop.
+- Skips: none. The work adds a config section and a new run mode and may touch `state.ts`, so spec and critic run.
