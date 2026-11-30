@@ -19,6 +19,6 @@ Report only:
 - on that same first slice, instruction and config files the range's diff never touched that this change makes wrong (`CLAUDE.md`, the mise config, README files, docs under `docs/` or named in Skills & guides), reading at most 20, the ones whose subject this change touches, and quoting the sentence that is now false
 - quality and simplification points in test files (duplication, dead code, needless complexity, unclear naming), always **minor**
 
-Report no other convention and no cosmetic nit (formatting, wording, style a formatter or linter owns).
+Report no cosmetic nit (formatting, wording, style a formatter or linter owns).
 
 Report each finding as `file:line — <quoted text> — <what is wrong> — <the fix>`, tagged **blocking** or **minor**. Nothing to report → exactly `none`. Report every blocking finding, then at most 5 minor ones. Your message goes to the driver, so give findings and no narrative.

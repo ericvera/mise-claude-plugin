@@ -47,7 +47,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `## Hands-off` → `on` while the run is a hands-off run, written by `02-goals.md`, acted on by `05-execute.md` and `06-review.md`.
 - `## Minor findings` → minor findings the execute step ended with, added to by `05-execute.md`, acted on by `06-review.md`.
 - `## Open findings` → blocking findings the critic's rounds ran out on, written by `04-critic.md`, acted on by `06-review.md`.
-- `## Simplify` → what the `simplifier` did, written by `05-execute.md`, which runs it only while this is absent, acted on by `06-review.md`.
+- `## Simplify` → what the `simplifier` did, written by `05-execute.md`, acted on by `05-execute.md` and `06-review.md`.
 - `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
 ## Route

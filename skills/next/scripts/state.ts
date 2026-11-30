@@ -13,8 +13,8 @@
 //   report <dir> [--write]   in_flight, next_action, step_file, base, tasks, checks,
 //                            critic, gate. --write initializes a fresh state file
 //   mark <dir> <step> done|skipped
-//   mark <dir> execute done --accept   the owner accepts what the fix rounds
-//                            left unfixed
+//   mark <dir> execute done --accept   accepts what the fix rounds left unfixed
+//                            (by the owner, or minor findings recorded for review)
 //   unskip <dir> <step>      a skipped step runs after all
 //   fix <dir>                spends a fix round, so the next checks cover its commits
 //   critic <dir>             spends a critic round
