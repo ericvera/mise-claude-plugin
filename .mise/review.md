@@ -10,13 +10,16 @@
 - 02_02: `skills/next/steps/05-execute.md` spawns the `simplifier` once, before the first checks round, while `driver.md` has no `## Simplify`, and writes its report there; `06-review.md` lists it in `review.md`; `SKILL.md` and `README.md` name it. Verify: read `05-execute.md` line 5.
 - Fix af6dedf: the `simplifier` no longer counts or commits untracked files or `.mise/` (the one minor finding of the amendment's review).
 - Fix b362d3a: 10 wording-only fixes from the owner's `/simplify` run (mechanics no longer restated in `README.md`, `setup.md` and `SKILL.md`; the simplify and round paragraphs in `05-execute.md` merged; one `state.ts` comment widened). Behavior unchanged.
+- 03_01: `checks` in `skills/next/scripts/state.ts` gains `first_round`, true until a fix round has run in this checks loop, derived from existing state with no schema change. Verify: `yarn test`; read the new cases in `state.test.ts`.
+- 03_02: `05-execute.md` runs `coverage` and `code-reviewer` in the first round only, later rounds spawn `reviewer` alone, and a fix round is re-reviewed only when its list had a blocking defect. Verify: walk the three rules for minor-only first round, blocking first round, and blocking with no fix round left.
+- Fix 1318763: the second rule now says only what `## Defects` holds is open after a fix round that is not re-reviewed.
 
 ## Open assumptions
 
 - Two lenses (1a) and quality findings (3b, later "fix those") were taken from the owner's requests rather than an explicit pick.
 - A minor-only round triggers only the loop's first fix round; later rounds run only for blocking findings.
 - Minor findings left open are carried in `driver.md` `## Minor findings` and listed in `review.md`; they never stop the run.
-- `## Code review` holds `low`, `medium`, `high` or `xhigh`; absent means the pass never runs. It runs once per round over the whole range.
+- `## Code review` holds `low`, `medium`, `high` or `xhigh`; absent means the pass never runs. It runs once, in the first round, over the whole range.
 - Duplicates across reviewers are kept once, blocking winning over minor.
 - A `code-review skipped:` or `code-review unavailable:` report counts as `none` and is printed with the step's update.
 - Guides and common oversights stay with the correctness lens.
@@ -25,7 +28,9 @@
 ## Amendments
 
 - 2026-11-30: the `simplify` skill came into scope as the experimental `## Simplify` config section, with a summary of what it did in `review.md`.
+- 2026-11-30: the checks loop was resequenced to cut review cost: `coverage` and `code-reviewer` in the first round only, no re-review after a minor-only fix round, and `first_round` reported by `state.ts`.
+- An amendment that reopens a closed execute starts a fresh first round over its range; one made while execute is open continues the current loop (planner's call).
 
 ## Not exercised
 
-- This run was driven by the installed 3.2.0 plugin, so the new lenses, the `code-reviewer` and `simplifier` agents and the minor-finding rules have not run. The changes are prose only; no test covers them.
+- This run was driven by the installed 3.2.0 plugin, so the new lenses, the `code-reviewer` and `simplifier` agents and the minor-finding rules have not run. Only `first_round` in `state.ts` is covered by tests; the rest is prose.
