@@ -25,12 +25,19 @@ Check and Unit tests passed at the baseline (45/45) and after the last tasks (47
 
 None blocking. Minor, not fixed:
 
-1. Cleanup may print nothing before the worktree is deleted, now that a step with nothing notable is silent.
+1. An interrupted gate repair is not resumed: the next gate run fails with no repair left and asks the owner. Accepted by the owner when dropping the gate's `## Defects` record.
 2. `spec.md` lists nothing as hard to undo, though a hands-off run pushes and opens a pull request unattended.
 
 ## Review fixes
 
 - ee5dd06: an eligible bug fix is now called hands-off eligible in `02-goals.md`, and "hands-off run" means only a run whose `driver.md` has `## Hands-off`. `README.md` limits hands-off runs to a bug fix small enough to skip spec. The hands-off `Hard to undo:` stop in `05-execute.md` writes `Waits for: rerun` and tells the owner to run `/mise:next`. Verify: read `02-goals.md`, `05-execute.md:3`, and `README.md` lines 3, 39 and 45.
+- e1477b9, from the owner's code review (7 of 8 findings):
+  - `mark execute done` checks for a missing commit only once a fix round is spent, and `mark .mise execute done --accept` closes execute when the owner accepts unfixed defects. An amendment is held open only by its remaining tasks. Verify: `yarn test` (48 pass, two new).
+  - Stops in the start step neither commit `.mise` nor write `## Stopped`. Verify: `SKILL.md` `## State` and `## Stopping`.
+  - The question limit and the no-mock rule apply only to a hands-off fix, an eligible fix that skips spec. Eligibility reads "Work on a `fix/<slug>` branch". Verify: `02-goals.md`.
+  - Unskipping spec in an amendment clears `## Hands-off`. Verify: `steps/amendments.md`.
+  - Cleanup always prints its line before deleting the directory. Verify: `cleanup.md`.
+  - Beyond the findings: in `05-execute.md` an empty last fix round goes to the accept path instead of closing, and two `README.md` lines say a hands-off run is a fix on a `fix/<slug>` branch.
 
 ## Amendments
 
