@@ -9,6 +9,7 @@
 - 02_01: new `agents/simplifier.md` runs the built-in `simplify` skill over the range, commits what it changes as its own commit, and reverts that commit when Check or Unit tests then fail. `skills/next/setup.md` defines the optional `## Simplify` (`- on`, an experiment). Verify: it stages only tracked changes outside `.mise/`, never pushes or rewrites history.
 - 02_02: `skills/next/steps/05-execute.md` spawns the `simplifier` once, before the first checks round, while `driver.md` has no `## Simplify`, and writes its report there; `06-review.md` lists it in `review.md`; `SKILL.md` and `README.md` name it. Verify: read `05-execute.md` line 5.
 - Fix af6dedf: the `simplifier` no longer counts or commits untracked files or `.mise/` (the one minor finding of the amendment's review).
+- Fix b362d3a: 10 wording-only fixes from the owner's `/simplify` run (mechanics no longer restated in `README.md`, `setup.md` and `SKILL.md`; the simplify and round paragraphs in `05-execute.md` merged; one `state.ts` comment widened). Behavior unchanged.
 
 ## Open assumptions
 
