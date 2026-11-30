@@ -8,7 +8,7 @@
     "critic": "done",
     "execute": "done",
     "review": "done",
-    "gate": null
+    "gate": "done"
   },
   "amendments": 2,
   "checks_from": "9ca79c84fead37e5b4dbbb64a102d26d9efbf0b3",
