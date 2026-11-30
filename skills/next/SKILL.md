@@ -45,6 +45,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `## Critic` → the critic's findings, acted on by `04-critic.md` and `## Subagents`.
 - `## Defects` → the open defects of a fix loop, acted on by `05-execute.md`.
 - `## Hands-off` → `on` while the run is a hands-off run, written by `02-goals.md`, acted on by `05-execute.md` and `06-review.md`.
+- `## Minor findings` → minor findings the execute step ended with, added to by `05-execute.md`, acted on by `06-review.md`.
 - `## Open findings` → blocking findings the critic's rounds ran out on, written by `04-critic.md`, acted on by `06-review.md`.
 - `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
@@ -59,7 +60,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 ## Subagents
 
-Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → handle them by `02-goals.md` items 3–4, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, once the answers are folded in, spawn a new `planner` from the `Planner:` line, `Findings:` from `## Critic`. A re-spawned planner's report stands in for the report of the planner it replaces.
+Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer`, `coverage`, `code-reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → handle them by `02-goals.md` items 3–4, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, once the answers are folded in, spawn a new `planner` from the `Planner:` line, `Findings:` from `## Critic`. A re-spawned planner's report stands in for the report of the planner it replaces.
 
 A diff goes out as the report's `checks`. Each slice goes to the subagents `05-execute.md` names, each subagent named the `range` and its own `files N–M` slice. Task files past 20 go out in batches of 20, each critic named the paths in its batch. You merge their reports and open none of the files.
 
