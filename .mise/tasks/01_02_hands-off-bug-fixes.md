@@ -26,6 +26,7 @@ Existing pieces this task builds on:
 - `05-execute.md:3`: a planner's `Hard to undo:` report → `unskip .mise spec` and `unskip .mise critic`. `:9`: no fix round left → stop.
 - `06-review.md:3`: writes `review.md`, prints the summary, and the run waits; `:22` `mark .mise review done` when the owner says done.
 - `07-gate.md` already stops on a rebase conflict and on a failure with no repair left; `08-close.md` already pushes and opens the pull request from `review.md`. Neither changes.
+- `agents/investigator.md:14` today reports, for a bug fix, only whether it reproduced, the root cause and where the regression test belongs. Task 01_04 adds each plausible fix that behaves differently to that report, written under `goals.md` `## Investigation` (`02-goals.md:3`). The goals rule "which fix to take when the investigation finds two or more plausible fixes with different behavior" reads that list; do not edit `agents/investigator.md` here.
 - `skills/next/scripts/state.ts:52` forbids skipping goals, execute, review and gate. This task does not change `state.ts`: the driver marks goals and review `done` itself.
 
 Design decisions (from `.mise/spec.md`):

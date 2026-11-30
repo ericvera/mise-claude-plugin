@@ -11,7 +11,7 @@
 
 ### Output voice (goal 3) and the `/clear` line (goal 1)
 
-- `skills/next/SKILL.md` `## Output` is rewritten as the one place for the voice: updates after a step, silence when nothing is notable, and the closed list of what reaches the owner (updates, a question set, the review summary, a stop's brief). The `<step>: <what ran> — <result>` status line is removed everywhere.
+- `skills/next/SKILL.md` `## Output` is rewritten as the one place for the voice: updates after a step, silence when nothing is notable, and the closed list of what reaches the owner (updates, a question set, the review summary, a stop's brief, and any line a step file says to print). The `<step>: <what ran> — <result>` status line is removed everywhere.
 - `## Stopping` defines the brief (done so far, what we need from you, what happens after you answer, any question set inside it in the Questions format) and says the brief is what is written under `## Stopped`. The existing exceptions (goals approval, the review wait's summary) stay.
 - The `/clear` block at `SKILL.md:100-104` is deleted, with its references at `SKILL.md:73`, `:78`, `:106`, `agents/step.md:16` and `skills/next/cleanup.md:14`. `SKILL.md:106` ("Stops in the start step get neither") becomes "Stops in the start step write no `## Stopped`."
 - The close line lives in `skills/next/steps/08-close.md`, the file whose role acts on it, as close's last output line, after the cleanup line when there is one.
@@ -31,6 +31,7 @@
 - `05-execute.md`: a planner's `Hard to undo:` report with `## Hands-off` present → also clear `## Hands-off` (commit) and stop with a brief: the fix needs a spec, the run goes back to spec and will wait for you at review. The other existing stops (runner failure, `Task failed:`, no fix round left) are unchanged and already stop in a hands-off run.
 - `06-review.md`: with `## Hands-off` in `driver.md` and no owner reply → write `review.md` as usual, `mark .mise review done` without stopping, and print an update that the pull request is where you review. The gate and close run unchanged: the gate's rebase conflict and its spent repair already stop, and close already pushes and opens the pull request from `review.md`.
 - `SKILL.md` `## Stopping`'s list becomes: the goals approval and the review stage outside a hands-off run, the unrecognized config question, a value only the owner holds, and wherever a step file says to stop.
+- `agents/investigator.md`: for a bug fix, it also reports each plausible fix that behaves differently from the others, so goals can detect two or more plausible fixes with different behavior and ask which to take. The driver never investigates, so this report is the only source of that stop.
 - `state.ts` is not changed. The driver marks goals and review `done` itself, so the never-skipped rule at `state.ts:52` holds as is.
 
 ### Docs and version
@@ -49,3 +50,4 @@ none
 | `01_01_team-voice-output.md` | Team-voice updates and briefs, drops the `/clear` line, adds close's end line | `skills/next/SKILL.md`, `agents/step.md`, `skills/next/cleanup.md`, `skills/next/steps/08-close.md`                   |
 | `01_02_hands-off-bug-fixes.md` | Adds the `## Hands-off` config section and the hands-off bug-fix run          | `skills/next/setup.md`, `skills/next/SKILL.md`, `skills/next/steps/02-goals.md`, `skills/next/steps/05-execute.md`, `skills/next/steps/06-review.md` |
 | `01_03_readme-and-version.md` | Updates `README.md` for the new section and waits, bumps version to 3.2.0     | `README.md`, `.claude-plugin/plugin.json`                                                                             |
+| `01_04_investigator-plausible-fixes.md` | Has the investigator report each plausible fix with different behavior for a bug fix | `agents/investigator.md` |

@@ -40,7 +40,7 @@ none
 ## Implementation details
 
 1. `SKILL.md` `## Output`: replace the paragraph with the voice rule. Suggested text, adjust for concision:
-   > Write to the owner as the team building the work, reporting to its manager, in the first person plural. After a step, print one or two plain sentences: what we got done, anything that went differently than planned, and what comes next. A step that went as planned with nothing worth noting prints nothing. Print to the owner only these updates, a question set in the format below, the review summary, and a stop's brief. Never print a recap of a file, a diff or a subagent's report.
+   > Write to the owner as the team building the work, reporting to its manager, in the first person plural. After a step, print one or two plain sentences: what we got done, anything that went differently than planned, and what comes next. A step that went as planned with nothing worth noting prints nothing. Print to the owner only these updates, a question set in the format below, the review summary, a stop's brief, and any line a step file says to print. Never print a recap of a file, a diff or a subagent's report.
 2. `SKILL.md` `## Step agent`: replace the status-line bullet with: an update or `Nothing to note`, with any lines after it → print the update and those lines, never the words `Nothing to note`, re-run `report`, and act on `next_action` in the same turn. Change the `Stop:` bullet to: print the brief after `Stop:` and stop (drop "then the `/clear` line").
 3. `SKILL.md` `## Stopping`: add the brief definition; change line 98's "write what you print under `## Stopped`" to say the brief is what is written; delete the `/clear` block (lines 100-104 and its lead-in sentence); replace line 106 with "Stops in the start step write no `## Stopped`." Do not change the line 96 list of stops (task 01_02 edits it).
 4. `agents/step.md`: item 2 follows Output as well (still skipping Arguments, Load and Route), noting Output gives the shape of its report since it never prints to the owner itself. Item 6 becomes "Never print to or ask the owner." Rewrite the report list to the four shapes above.
@@ -49,6 +49,7 @@ none
 
 ## Gotchas
 
+- The closed list in `## Output` must keep the clause "and any line a step file says to print": without it the list forbids close's end line (item 6), close's cleanup line (`08-close.md:3`) and the goals proposal print (`02-goals.md:8`).
 - Do not leave any reference to "status line" or "Safe to `/clear`" in `skills/` or `agents/`.
 - `SKILL.md:57` (Route, `Waits for: answer` reprints `## Stopped`) keeps working because the brief is what `## Stopped` holds; no change needed there.
 - Do not touch `README.md` or `.claude-plugin/plugin.json`; task 01_03 does.
