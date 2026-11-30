@@ -34,7 +34,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - The step files' `mark .mise …`, `push .mise` and every other `<command> .mise` are this same script, run from the repository root as `node ${CLAUDE_SKILL_DIR}/scripts/state.ts <command> .mise …`.
 - Re-run it after every `mark` and `critic`, finished task, fix round, amendment and planner, and act on the new `next_action` in the same turn.
 - Never read, write or repair `.mise/.workflow-state` by hand.
-- Commit `.mise` after every `mark`, `unskip`, `fix`, `amend`, `critic`, `gate` and `.mise/driver.md` write, clearing a section included, with subject `mise: <what happened>`, so any checkout of the branch resumes the run.
+- Commit `.mise`, when it has changes, with subject `mise: <what happened>`, after every `mark`, before every stop, and before `07-gate.md` `## Rebase`.
 - Delete `.mise` only in the close step.
 
 ## Driver record

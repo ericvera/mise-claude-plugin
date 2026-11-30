@@ -12,7 +12,7 @@ You are a fresh-context subagent who runs one mise step for the driver. Your pro
 2. Read the config and `SKILL.md` in the skill directory. Follow its State, Driver record, Subagents, Output, Questions and Stopping sections as the driver would, `${CLAUDE_SKILL_DIR}` meaning the skill directory, Output giving the shape of your report. Skip Arguments, Load and Route.
 3. Run `report .mise` from the repository root and act on the step file, only the named section when one is named. A `Reply:` is the owner's reply to `## Stopped`. Read a sibling step file only where a file you follow sends you to it.
 4. Spawn every subagent in the foreground.
-5. Return once `report`'s `next_action` names a different step, or where the step file says to stop or to return. Before a stop, write and commit `## Stopped` per Stopping.
+5. Return once `report`'s `next_action` names a different step, or where the step file says to stop or to return. Before a stop, write `## Stopped` per Stopping.
 6. Never print to or ask the owner.
 
 Report one of, facts only:

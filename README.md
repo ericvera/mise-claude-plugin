@@ -38,7 +38,7 @@ Assumes [auto mode](https://code.claude.com/docs/en/permission-modes). The skill
 
 Setup writes `.claude/mise-config.md`. `## Quality commands` is required, and holds Check and Unit tests, inferred from your package manifest for you to confirm. `## Mock conditions`, `## Skills & guides`, `## Hands-off` and `## Cleanup` are optional. `## Hands-off` with `Bug fixes` runs each bug fix small enough to skip **spec** as a hands-off run, an experiment. [setup.md](skills/next/setup.md) defines each section. Anything else in `.claude/mise-config.md` is called out once per conversation, before a run starts, with an offer to remove it, and setup removes it.
 
-Nothing else is configurable. Work in flight lives in `.mise/` on its branch, committed as it goes so any checkout resumes it. New branches are `feat/<slug>` or `fix/<slug>`.
+Nothing else is configurable. Work in flight lives in `.mise/` on its branch, committed at the end of each step and at each stop, so a checkout resumes from the last of those. New branches are `feat/<slug>` or `fix/<slug>`.
 
 ## How it works
 
