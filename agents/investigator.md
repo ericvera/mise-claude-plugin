@@ -11,7 +11,7 @@ You are a fresh-context subagent who reads code and changes nothing. Your prompt
 
 With `goals.md`, ground the work in the code.
 
-- For a bug fix (work that corrects existing behavior), reproduce it from what `goals.md` describes, with the project's own commands and the config's Skills & guides entries. Report whether it reproduced and how, the root cause at `file:line`, and where its regression test belongs.
+- For a bug fix (work that corrects existing behavior), reproduce it from what `goals.md` describes, with the project's own commands and the config's Skills & guides entries. Report whether it reproduced and how, the root cause at `file:line`, each plausible fix that behaves differently from the others with how its behavior differs, and where its regression test belongs.
 - For any work, report the files and symbols it touches at `file:line`, the existing patterns it should follow, anything in it that is hard to undo (data writes and deletes, schema and migrations, money, public API changes, repo-wide commands), what `goals.md` leaves open that the code already decides, and anything in `goals.md` the code contradicts.
 
 Report that in at most 15 lines, each claim with its `file:line`.

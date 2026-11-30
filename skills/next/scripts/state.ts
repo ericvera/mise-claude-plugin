@@ -5,15 +5,16 @@
 // directly as `node state.ts <cmd>`.
 // A state file that breaks the schema is an error, never rebuilt by inference.
 //
-// Every command's output stays small, with counts, one next task file and one
-// slice per 20 files of diff, because the driver re-runs `report` at every
+// Every command's output stays small, with one next task file and one slice
+// per 20 files of diff, because the driver re-runs `report` at every
 // step and keeps each result in its context.
 //
 // Commands (each prints JSON to stdout, and a failure prints {error} and exits 1):
 //   report <dir> [--write]   in_flight, next_action, step_file, base, tasks, checks,
-//                            critic, gate, amendments. --write initializes a fresh
-//                            state file
+//                            critic, gate. --write initializes a fresh state file
 //   mark <dir> <step> done|skipped
+//   mark <dir> execute done --accept   the owner accepts what the fix rounds
+//                            left unfixed
 //   unskip <dir> <step>      a skipped step runs after all
 //   fix <dir>                spends a fix round, so the next checks cover its commits
 //   critic <dir>             spends a critic round
@@ -320,7 +321,6 @@ function indexedFiles(dir: string): string[] {
 }
 
 interface Progress {
-  done: number
   remaining: string[]
   next: { id: string; file: string | null } | null
 }
@@ -346,11 +346,7 @@ function taskProgress(dir: string, state: State): Progress {
     files = [...open, ...finished].sort()
 
     if (!files.length)
-      return {
-        done: 0,
-        remaining: ["01_01"],
-        next: { id: "01_01", file: null },
-      }
+      return { remaining: ["01_01"], next: { id: "01_01", file: null } }
   } else {
     files = indexedFiles(dir)
 
@@ -375,7 +371,6 @@ function taskProgress(dir: string, state: State): Progress {
   const first = remaining[0]
 
   return {
-    done: files.length - remaining.length,
     remaining: remaining.map(id),
     next: first ? { id: id(first), file: join(dir, "tasks", first) } : null,
   }
@@ -394,10 +389,16 @@ function nextAction(state: State, remaining: string[]): string {
   return "close"
 }
 
+interface Checks {
+  range: string
+  slices: string[]
+  fix_rounds_left: number
+}
+
 // The work no round has checked yet, sliced 20 files at a time. That is the
 // whole branch against the latest fetched base, then only what the last fix
 // round or amendment committed.
-function checks(dir: string, state: State): object {
+function checks(dir: string, state: State): Checks {
   const range = state.checks_from
     ? `${state.checks_from}..HEAD`
     : `origin/${state.base}...HEAD`
@@ -412,7 +413,7 @@ function checks(dir: string, state: State): object {
 }
 
 // The last commit touching anything outside .mise. The driver commits .mise
-// after every gate command, so keying on HEAD would forget what passed.
+// before each gate rebase, so keying on HEAD would forget what passed.
 function workHead(dir: string): string {
   return git(dir, ["log", "-1", "--format=%H", "--", ".", ":!.mise"])
 }
@@ -441,7 +442,7 @@ function report(dir: string, rest: string[]): object {
     return { in_flight: false }
 
   const { state, file } = loadState(dir, true)
-  const { done, remaining, next } = taskProgress(dir, state)
+  const { remaining, next } = taskProgress(dir, state)
 
   // New tasks after execute closed reopen it even when `amend` never ran, so
   // their checks and the owner's review are never skipped.
@@ -459,12 +460,7 @@ function report(dir: string, rest: string[]): object {
     next_action,
     step_file: stepFile(next_action.replace(/^step:/, "")),
     base: state.base,
-    tasks: {
-      done,
-      remaining: remaining.length,
-      next_id: next?.id ?? null,
-      next_file: next?.file ?? null,
-    },
+    tasks: { next_id: next?.id ?? null, next_file: next?.file ?? null },
     checks:
       next_action === "step:execute" && !remaining.length
         ? checks(dir, state)
@@ -474,12 +470,13 @@ function report(dir: string, rest: string[]): object {
         ? { rounds_left: CRITIC_ROUNDS - state.critic_rounds }
         : null,
     gate: next_action === "step:gate" ? gateView(dir, state) : null,
-    amendments: state.amendments,
   }
 }
 
 function mark(dir: string, rest: string[]): object {
-  const [step, value] = rest
+  const [step, value, ...flags] = rest
+  const accept =
+    step === "execute" && value === "done" && flags[0] === "--accept"
 
   if (!STEPS.includes(step))
     fail(`expected a step (${STEPS.join(", ")}), got ${str(step)}`)
@@ -490,7 +487,8 @@ function mark(dir: string, rest: string[]): object {
   if (NEVER_SKIPPED.includes(step) && value === "skipped")
     fail(`${step} is never skipped`)
 
-  if (rest.length > 2) fail("usage: state.ts mark .mise <step> done|skipped")
+  if (flags.length > (accept ? 1 : 0))
+    fail("usage: state.ts mark .mise <step> done|skipped [--accept]")
 
   const { state } = loadState(dir)
 
@@ -502,13 +500,16 @@ function mark(dir: string, rest: string[]): object {
   if (step === "execute" && remaining.length)
     fail(`execute has ${remaining.length} task(s) left, next ${remaining[0]}`)
 
-  // A fix round or amendment that has committed nothing has not run yet.
+  // A fix round that has committed nothing outside .mise has not run yet,
+  // unless the owner accepts what it left. An amendment's task may need no
+  // change outside .mise, so only its remaining tasks hold execute open.
   if (
     step === "execute" &&
-    state.checks_from &&
-    state.checks_from === git(dir, ["rev-parse", "HEAD"])
+    !accept &&
+    state.fix_rounds > 0 &&
+    checks(dir, state).slices.length === 0
   )
-    fail("the last fix round or amendment has committed nothing yet")
+    fail("the last fix round has committed nothing outside .mise yet")
 
   writeState(dir, state)
 
