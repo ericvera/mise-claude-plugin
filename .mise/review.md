@@ -6,6 +6,9 @@
 - 01_02: new `agents/code-reviewer.md` runs the built-in `code-review` skill over a range, read-only, at the level in the config's new optional `## Code review` (defined in `skills/next/setup.md`). Verify: `--fix` appears only in a "never" sentence; `max` and `ultra` are rejected.
 - 01_03: `skills/next/steps/05-execute.md` spawns a `reviewer` and a `coverage` per slice plus one `code-reviewer` when configured, merges all findings into `## Defects`, and fixes minor findings. `skills/next/SKILL.md` lists the new agents and `## Minor findings`; `skills/next/steps/06-review.md` puts them in `review.md`. Verify: walk the three bullets in `05-execute.md` for minor-only at 2 rounds left, minor-only at 1, blocking at 0, and no slices after a fix round.
 - 01_04: `README.md` names `## Code review` and the new execute behavior; `.claude-plugin/plugin.json` is 3.3.0.
+- 02_01: new `agents/simplifier.md` runs the built-in `simplify` skill over the range, commits what it changes as its own commit, and reverts that commit when Check or Unit tests then fail. `skills/next/setup.md` defines the optional `## Simplify` (`- on`, an experiment). Verify: it stages only tracked changes outside `.mise/`, never pushes or rewrites history.
+- 02_02: `skills/next/steps/05-execute.md` spawns the `simplifier` once, before the first checks round, while `driver.md` has no `## Simplify`, and writes its report there; `06-review.md` lists it in `review.md`; `SKILL.md` and `README.md` name it. Verify: read `05-execute.md` line 5.
+- Fix af6dedf: the `simplifier` no longer counts or commits untracked files or `.mise/` (the one minor finding of the amendment's review).
 
 ## Open assumptions
 
@@ -16,7 +19,12 @@
 - Duplicates across reviewers are kept once, blocking winning over minor.
 - A `code-review skipped:` or `code-review unavailable:` report counts as `none` and is printed with the step's update.
 - Guides and common oversights stay with the correctness lens.
+- `simplify` runs before the reviewers rather than after them, once per run, and a failing Check or Unit tests reverts its commit with a new revert commit.
+
+## Amendments
+
+- 2026-11-30: the `simplify` skill came into scope as the experimental `## Simplify` config section, with a summary of what it did in `review.md`.
 
 ## Not exercised
 
-- This run was driven by the installed 3.2.0 plugin, so the new lenses, the `code-reviewer` agent and the minor-finding rules have not run. The changes are prose only; no test covers them.
+- This run was driven by the installed 3.2.0 plugin, so the new lenses, the `code-reviewer` and `simplifier` agents and the minor-finding rules have not run. The changes are prose only; no test covers them.
