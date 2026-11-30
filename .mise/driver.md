@@ -11,3 +11,5 @@ The owner's `/simplify` run produced 10 wording-only fixes, applied in b362d3a, 
 5. Validate the `## Code review` level before spawning the `code-reviewer`.
 
 A reply of numbers takes those; `/mise:next ship` ends the review stage with none of them.
+
+Follow-up offer (owner asked for the cheapest sequence): `simplify` alone first; then one first round with `reviewer` per slice plus `coverage` and `code-reviewer` once each over the whole range, all at once; one fix round for everything; a later round only when the first had a blocking finding, and with `reviewer` alone. This takes held-back items 1, 2 and 3 and reverses the owner's 2b1 (code-review in every round). A reply of `go` takes it as one amendment.
