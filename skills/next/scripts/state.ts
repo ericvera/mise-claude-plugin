@@ -393,11 +393,12 @@ interface Checks {
   range: string
   slices: string[]
   fix_rounds_left: number
+  first_round: boolean
 }
 
 // The work no round has checked yet, sliced 20 files at a time. That is the
 // whole branch against the latest fetched base, then only what the last fix
-// round or amendment committed.
+// round or amendment committed. first_round holds until this loop's first fix.
 function checks(dir: string, state: State): Checks {
   const range = state.checks_from
     ? `${state.checks_from}..HEAD`
@@ -409,7 +410,12 @@ function checks(dir: string, state: State): Checks {
   for (let first = 1; first <= count; first += SLICE)
     slices.push(`${first}–${Math.min(first + SLICE - 1, count)}`)
 
-  return { range, slices, fix_rounds_left: FIX_ROUNDS - state.fix_rounds }
+  return {
+    range,
+    slices,
+    fix_rounds_left: FIX_ROUNDS - state.fix_rounds,
+    first_round: state.fix_rounds === 0,
+  }
 }
 
 // The last commit touching anything outside .mise. The driver commits .mise
