@@ -16,12 +16,10 @@ Report only:
 
 - behavior the task specifies that the diff misses, or behavior elsewhere that the diff breaks
 - bugs, security holes (injection, XSS, hardcoded secrets), leftover debug code
-- missing test coverage that the task's **Verification** does not excuse
 - **Guides** entries in the task that the diff does not follow
 - any break of an entry in `.claude/common-oversights.md`, quoting the entry, always **blocking**
-- on the first slice of a range starting at `origin/` (the whole branch), whatever the goals or the spec say must no longer exist (code, flags, files, config entries, docs) that a grep by name still finds
-- on that same first slice, instruction and config files the range's diff never touched that this change makes wrong (`CLAUDE.md`, the mise config, README files, docs under `docs/` or named in Skills & guides), reading at most 20, the ones whose subject this change touches, and quoting the sentence that is now false
+- quality and simplification points in non-test code (duplication, dead code, needless complexity, unclear naming), always **minor**
 
-Report no other convention and no cosmetic nit.
+Report no other convention and no cosmetic nit (formatting, wording, style a formatter or linter owns).
 
 Report each finding as `file:line — <quoted text> — <what is wrong> — <the fix>`, tagged **blocking** or **minor**. Nothing to report → exactly `none`. Report every blocking finding, then at most 5 minor ones. Your message goes to the driver, so give findings and no narrative.
