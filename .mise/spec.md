@@ -52,7 +52,11 @@ none
 | `01_03_readme-and-version.md` | Updates `README.md` for the new section and waits, bumps version to 3.2.0     | `README.md`, `.claude-plugin/plugin.json`                                                                             |
 | `01_04_investigator-plausible-fixes.md` | Has the investigator report each plausible fix with different behavior for a bug fix | `agents/investigator.md` |
 | `02_01_driver-runs-spec.md` | The driver runs the spec step itself; only critic, execute and gate go to a step agent | `skills/next/SKILL.md`, `README.md` |
+| `03_01_state-guard-and-report-fields.md` | `mark execute done` refuses a fix round or amendment with no commit outside `.mise`; `report` drops `amendments`, `tasks.done`, `tasks.remaining` | `skills/next/scripts/state.ts` |
+| `03_02_commit-at-boundaries.md` | Commit `.mise` only after `mark`, before stops and before the gate's rebase; README resume wording | `skills/next/SKILL.md`, `agents/step.md`, `README.md` |
+| `03_03_cut-repeated-prose.md` | Cuts repeated prose, the gate's `## Defects` record and the unrecognized-config question | `skills/next/SKILL.md`, `skills/next/steps/amendments.md`, `skills/next/steps/04-critic.md`, `skills/next/steps/07-gate.md`, `README.md` |
 
 ## Amendments
 
 - 2026-11-30 The driver runs the spec step itself; the step agent runs only critic, execute and gate — the spec step only spawns one planner, so a step agent costs far more than the driver context it saves — tasks: 02_01
+- 2026-11-30 Simplifications: fix the dead `mark execute done` guard in `state.ts`; commit `.mise` only at stops and step boundaries; drop the unread report fields `amendments`, `tasks.done`, `tasks.remaining`; cut repeated prose; drop the gate's `## Defects` record; drop the unrecognized-config question — an audit found each costs more per run than the quality it protects — tasks: 03_*
