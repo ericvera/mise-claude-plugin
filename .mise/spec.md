@@ -55,6 +55,8 @@ none
 | 01_04_readme_and_version.md      | Updates README for the new config section and execute behavior, bumps the plugin version        | `README.md`, `.claude-plugin/plugin.json`                                       |
 | 02_01_simplifier_agent.md        | Adds the `simplifier` agent and the `## Simplify` config section                                | `agents/simplifier.md`, `skills/next/setup.md`                                  |
 | 02_02_wire_simplify.md           | Runs `simplify` once before the first checks round, keeps its summary for `review.md`, updates README | `skills/next/steps/05-execute.md`, `skills/next/SKILL.md`, `skills/next/steps/06-review.md`, `README.md` |
+| 03_01_first_round_field.md       | Reports `first_round` in `checks`: true until a fix round has run in this checks loop            | `skills/next/scripts/state.ts`                                                  |
+| 03_02_resequence_checks_loop.md  | `coverage` and `code-reviewer` in the first round only, re-review only after a blocking fix      | `skills/next/steps/05-execute.md`, `skills/next/setup.md`                       |
 
 ## Amendments
 
