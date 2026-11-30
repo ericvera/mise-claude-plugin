@@ -111,6 +111,13 @@ function commit(dir: string, files: Record<string, string>): string {
   return git(root, "rev-parse", "HEAD")
 }
 
+// Commit the mise directory, as the driver does after a state command.
+function commitMise(dir: string): void {
+  const root = dirname(dir)
+  git(root, "add", "-A", ".mise")
+  git(root, "commit", "-q", "--allow-empty", "-m", "mise: state")
+}
+
 // n source files, named so their diff order is stable.
 function sources(n: number, prefix = "src"): Record<string, string> {
   const files: Record<string, string> = {}
@@ -194,11 +201,10 @@ test("report: goals.md without a state file is a fresh start", () => {
     next_action: "step:goals",
     step_file: join(STEP_FILES, "02-goals.md"),
     base: "main",
-    tasks: { done: 0, remaining: 0, next_id: null, next_file: null },
+    tasks: { next_id: null, next_file: null },
     checks: null,
     critic: null,
     gate: null,
-    amendments: 0,
   })
   assert.equal(existsSync(join(dir, ".workflow-state")), false)
 })
@@ -283,8 +289,6 @@ test("report: the task index drives the task counts", () => {
 
   let report = ok("report", dir)
   assert.deepEqual(report.tasks, {
-    done: 0,
-    remaining: 2,
     next_id: "01_01",
     next_file: join(dir, "tasks", "01_01_setup.md"),
   })
@@ -293,8 +297,6 @@ test("report: the task index drives the task counts", () => {
   markDone(dir, "09_09_superseded.md") // not in the index, so ignored
   report = ok("report", dir)
   assert.deepEqual(report.tasks, {
-    done: 1,
-    remaining: 1,
     next_id: "01_01",
     next_file: join(dir, "tasks", "01_01_setup.md"),
   })
@@ -315,8 +317,6 @@ test("report: next_file resolves the next task's file, done or not", () => {
 
   const report = ok("report", dir)
   assert.deepEqual(report.tasks, {
-    done: 1,
-    remaining: 1,
     next_id: "01_02",
     next_file: join(dir, "tasks", "01_02_build.md"),
   })
@@ -362,7 +362,11 @@ test("mark: index rows name task files, never a touched path's tail", () => {
   ok("mark", dir, "goals", "done")
   ok("mark", dir, "spec", "done")
 
-  assert.equal(ok("report", dir).tasks.remaining, 2)
+  assert.equal(ok("report", dir).tasks.next_id, "01_01")
+  markDone(dir, "01_01_notes.md")
+  assert.equal(ok("report", dir).tasks.next_id, "01_02")
+  markDone(dir, "01_02_more.md")
+  assert.equal(ok("report", dir).tasks.next_id, null)
 })
 
 test("report: a task file the index does not name is an error", () => {
@@ -400,8 +404,7 @@ test("report: a skipped spec makes the work one implicit task", () => {
 
   markDone(dir, "01_01_only.md")
   report = ok("report", dir)
-  assert.equal(report.tasks.done, 1)
-  assert.equal(report.tasks.remaining, 0)
+  assert.equal(report.tasks.next_id, null)
 })
 
 test("report: with no spec, an added task file reopens execute", () => {
@@ -418,8 +421,6 @@ test("report: with no spec, an added task file reopens execute", () => {
 
   const report = ok("report", dir)
   assert.deepEqual(report.tasks, {
-    done: 1,
-    remaining: 1,
     next_id: "01_02",
     next_file: join(dir, "tasks", "01_02_copy.md"),
   })
@@ -516,9 +517,7 @@ test("amend: reopens execute and counts up", () => {
   assert.equal(result.amendments, 1)
   assert.deepEqual(result.reopened, ["execute", "review"])
 
-  const report = ok("report", dir)
-  assert.equal(report.next_action, "step:execute")
-  assert.equal(report.amendments, 1)
+  assert.equal(ok("report", dir).next_action, "step:execute")
 
   const written = state(dir)
   assert.equal(written.steps.execute, null)
@@ -617,7 +616,7 @@ test("fix: each round's checks cover only its commits, two rounds at most", () =
   assert.deepEqual(ok("fix", dir), { fix_rounds_left: 1 })
   assert.match(
     fails("mark", dir, "execute", "done").error,
-    /committed nothing yet/,
+    /committed nothing outside .mise yet/,
   )
   const first = git(dirname(dir), "rev-parse", "HEAD")
   assert.deepEqual(ok("report", dir).checks, {
@@ -633,6 +632,40 @@ test("fix: each round's checks cover only its commits, two rounds at most", () =
   assert.match(fails("fix", dir).error, /2 fix rounds are spent/)
   assert.equal(state(dir).fix_rounds, 2)
   fails("fix", dir, "extra")
+})
+
+test("mark: a fix round that committed only .mise has not run yet", () => {
+  const dir = started()
+  noSpec(dir)
+  commit(dir, sources(3))
+  markDone(dir, "01_01_fix.md")
+  ok("fix", dir)
+  commitMise(dir)
+
+  assert.match(fails("mark", dir, "execute", "done").error, /committed nothing/)
+
+  commit(dir, { "src/01.ts": "export const n = 0\n" })
+  commitMise(dir)
+  ok("mark", dir, "execute", "done")
+})
+
+test("mark: an amendment that committed only .mise has not run yet", () => {
+  const dir = started()
+  noSpec(dir)
+  commit(dir, sources(3))
+  markDone(dir, "01_01_fix.md")
+  ok("mark", dir, "execute", "done")
+
+  ok("amend", dir)
+  place(dir, { "tasks/01_02_copy.md": "# task" })
+  commitMise(dir)
+  markDone(dir, "01_02_copy.md")
+
+  assert.match(fails("mark", dir, "execute", "done").error, /committed nothing/)
+
+  commit(dir, sources(2, "copy"))
+  commitMise(dir)
+  ok("mark", dir, "execute", "done")
 })
 
 test("amend: its checks cover only its commits, with fresh fix rounds", () => {
