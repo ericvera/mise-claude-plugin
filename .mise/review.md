@@ -21,10 +21,12 @@ Check and Unit tests passed at the baseline (45/45). The change is instruction f
 
 None blocking. Minor, not fixed:
 
-1. `skills/next/steps/02-goals.md:3` uses "hands-off run" for any eligible bug fix, while `SKILL.md:47` ties the term to `driver.md` `## Hands-off`. So `README.md:45` ("waits at neither goals nor review") and `README.md:3` are false for a fix too big to skip spec.
-2. `skills/next/steps/05-execute.md:3`: the hands-off `Hard to undo:` stop names no `Waits for:` line. It defaults to `answer`, nothing in spec handles that reply, and a bare `/mise:next` reprints the brief each time.
-3. Cleanup may print nothing before the worktree is deleted, now that a step with nothing notable is silent.
-4. `spec.md` lists nothing as hard to undo, though a hands-off run pushes and opens a pull request unattended.
+1. Cleanup may print nothing before the worktree is deleted, now that a step with nothing notable is silent.
+2. `spec.md` lists nothing as hard to undo, though a hands-off run pushes and opens a pull request unattended.
+
+## Review fixes
+
+- ee5dd06: an eligible bug fix is now called hands-off eligible in `02-goals.md`, and "hands-off run" means only a run whose `driver.md` has `## Hands-off`. `README.md` limits hands-off runs to a bug fix small enough to skip spec. The hands-off `Hard to undo:` stop in `05-execute.md` writes `Waits for: rerun` and tells the owner to run `/mise:next`. Verify: read `02-goals.md`, `05-execute.md:3`, and `README.md` lines 3, 39 and 45.
 
 ## Amendments
 
