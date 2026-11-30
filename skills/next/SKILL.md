@@ -69,13 +69,13 @@ A diff goes out as the report's `checks`. Each slice goes to the subagents `05-e
 Spawn one `mise:step` whose prompt names the step file `step_file` names, `${CLAUDE_SKILL_DIR}`, `.claude/mise-config.md`, each path absolute, and on the owner's reply to a stop in that step `Reply:` with the reply verbatim. Never handle that reply yourself.
 
 - `step:gate` → name its `## Run` section. Without a reply, or on a reply to a stop `## Rebase` made, first run `07-gate.md` `## Rebase` yourself, since the `push .mise` pre-approval covers the driver only. That rerun handles a reply to a `## Rebase` stop, so spawn the step agent without `Reply:`.
-- A status line, with any lines after it → print them, re-run `report`, and act on `next_action` in the same turn.
-- `Stop:` → `## Stopped` is already written and committed. Print the text after `Stop:`, then the `/clear` line, and stop.
+- An update or `Nothing to note`, with any lines after it → print the update and those lines, never the words `Nothing to note`, re-run `report`, and act on `next_action` in the same turn.
+- `Stop:` → `## Stopped` is already written and committed. Print the brief after `Stop:` and stop.
 - `No Agent tool` → run the step file yourself, and do so for every step for the rest of the conversation. At `step:gate`, run only the section you named.
 
 ## Output
 
-Print one status line per step, in the shape `<step>: <what ran> — <result>`. Print to the owner only that line, a question in the format below, the review summary, why the run stopped, or the `/clear` line. Never print a recap of a file, a diff or a subagent's report.
+Write to the owner as the team building the work, reporting to its manager, in the first person plural. After a step, print one or two plain sentences: what we got done, anything that went differently than planned, and what comes next. A step that went as planned with nothing worth noting prints nothing. Print to the owner only these updates, a question set in the format below, the review summary, a stop's brief, and any line a step file says to print. Never print a recap of a file, a diff or a subagent's report.
 
 ## Questions
 
@@ -95,12 +95,8 @@ Every set ends with the `Recommend:` line. Pick one even when torn, and add a re
 
 Stop only at the goals approval, the review stage, the unrecognized config question in Route, a value only the owner holds, and wherever a step file says to stop. Never re-ask what `goals.md`, `spec.md` or the state already records. Everywhere else, resolve the next step and run it in the same turn.
 
-Before any stop while a run is in flight, other than the goals approval and the review wait's summary, write what you print under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections are such stops. Clear `## Stopped` once the reply is handled.
+Every stop is a brief: what we have done so far, what we need from you, and what happens once you answer. A question set sits inside the brief.
 
-End every stop while a run is in flight, and the run's last output after close, with this line, after any last line a step file mandates:
+Before any stop while a run is in flight, other than the goals approval and the review wait's summary, write the brief under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections are such stops. Clear `## Stopped` once the reply is handled.
 
-```
-Safe to `/clear` now — `/mise:next` picks up from disk.
-```
-
-Stops in the start step get neither.
+Stops in the start step write no `## Stopped`.

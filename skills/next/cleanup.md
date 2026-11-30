@@ -9,6 +9,4 @@ Refuse while either of these holds, report each that applies, and stop. `in_flig
 - `git status --porcelain` prints anything → "The tree has uncommitted changes — commit or discard them, then run cleanup."
 - HEAD has no upstream, or `git rev-list @{u}..HEAD` prints anything → "HEAD is not pushed to its upstream — push it, then run cleanup."
 
-Otherwise carry out the `## Cleanup` instructions in order, as this invocation's last action. Print the status line `cleanup: <what ran> — <result>` before any step that may delete this session's directory, such as removing the worktree, since nothing can be printed after it. A step fails → report the step and its output, run none of the rest, and leave the worktree as it is.
-
-End without the `/clear` line.
+Otherwise carry out the `## Cleanup` instructions in order, as this invocation's last action. Print an update, by SKILL.md's Output, before any step that may delete this session's directory, such as removing the worktree, since nothing can be printed after it. A step fails → report the step and its output, run none of the rest, and leave the worktree as it is.
