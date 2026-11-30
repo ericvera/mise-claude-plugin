@@ -16,21 +16,29 @@ Not a bug fix; nothing to reproduce. Paths are under the repository root.
 10. Fixed by the code: reviewers fix nothing; review cost scales with slices; stale-docs and leftover checks run only on the first slice of an `origin/` range (reviewer.md:22-23); fix rounds are capped at 2 for all perspectives together (state.ts:61).
 11. Conflict: bringing in `code-review`'s cleanups or `simplify` conflicts with reviewer.md:25 and the read-only reviewer.
 
-## Open questions
-
-1. Which perspectives review each slice in the execute step?
-   - a. Two lenses: correctness (spec misses, bugs, security) and coverage (tests, leftovers, stale docs), splitting today's reviewer; about 2x review tokens
-   - b. Three lenses: correctness, security, coverage; about 3x review tokens
-   - c. Keep the single reviewer
-2. How does the built-in code-review skill fit?
-   - a. Stays owner-invoked at the review stage, as today
-   - b. Opt-in config entry: once the lenses pass, it runs once over the whole range, read-only, and its findings join `## Defects`
-   - c. Replaces mise's own reviewer
-3. Do quality and simplification findings, excluded today, come in?
-   - a. No
-   - b. Yes, as minor findings only, never blocking
-
 ## Decisions
 
+- The built-in `code-review` skill is an opt-in config entry. When on, it runs alongside the lenses in every round of the execute step, as one more reviewer, read-only, never with `--fix`. Its blocking findings join `## Defects` in the same merge as the lenses' findings, duplicates dropped (owner, 2b1).
 - The fix-round cap stays at 2 and is not configurable (owner, 4a).
-- Questions 1–3 are unconfirmed; the owner asked to see 1a, 2b, 3b.
+
+## Assumptions
+
+- Two lenses review each slice in the execute step, splitting today's reviewer: correctness (spec misses and breakage, bugs, security) and coverage (tests, leftovers, stale docs). The owner saw this as 1a in the diagram and the work summary and did not object.
+- Quality and simplification findings are reported as minor findings only. They reach the review summary and never trigger a fix round. The owner asked to see this as 3b and did not object.
+- The existing `reviewer` agent becomes the correctness lens; the coverage lens is a new agent file. Both report in today's finding format.
+- Guides and common oversights stay with the correctness lens.
+- The config entry holds the `code-review` effort level; absent means the pass does not run. `max` and `ultra` are not accepted.
+- `code-review` runs once per round over the whole range, not per slice.
+- With the config entry absent, the run behaves as the two lenses alone.
+
+## Out of scope
+
+- The `simplify` skill, and any reviewer that edits code.
+- A configurable fix-round cap, and any change to slicing or to the `checks` report shape.
+- The owner-invoked review skills at the review stage, which stay as they are.
+
+## Proposal
+
+- Issue: one reviewer per slice covers every concern, and the built-in `code-review` runs only when the owner invokes it at the review stage.
+- Approach: split the reviewer into a correctness lens and a coverage lens that run on every slice, add an opt-in config entry that runs `code-review` alongside them in every round with all findings merged into one `## Defects` list, and report quality and simplification points as minor findings. README and plugin version updated.
+- Skips: none. The run writes a spec and runs the critic, since this adds an agent and a config entry.
