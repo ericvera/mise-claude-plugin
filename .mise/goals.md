@@ -22,15 +22,18 @@ Feature work, nothing to reproduce. Paths are relative to the repository root.
    - Stop text is persisted under `## Stopped` (`SKILL.md:98`), so reworded stop messages stay consistent with that record.
 9. Contradictions: goal 2 ("no approval at any point") conflicts with `02-goals.md:8`, `SKILL.md:96` and `state.ts:52`. Nothing contradicts goals 1 or 3.
 
+## Answers
+
+- Hands-off bug runs are turned on by a config value in `.claude/mise-config.md`, not by an argument or automatically. This is an experiment ("for now").
+- A hands-off bug run still stops when: the bug cannot be reproduced, the investigation finds two or more plausible fixes with different behavior, fix rounds run out, a rebase conflict, or the fix is too big to skip spec.
+
 ## Open questions
 
-1. What should replace the `/clear` line?
-   - a. Print it only at the goals approval, the review wait and after close, reworded to say what to do: "Reply here, or `/clear` first and reply with `/mise:next <answer>` — nothing is lost."
-   - b. Keep it at every stop, reworded as in a.
-   - c. Drop it everywhere and explain `/clear` once in the README.
-2. How does a bug run become hands-off?
-   - a. Explicit: `/mise:next fix <description>`. Goals are approved and review is ended by the driver; the PR is where the owner reviews.
-   - b. Automatic: every run the start step classifies as a bug fix runs hands-off.
-3. In a hands-off bug run, what still stops for the owner?
-   - a. Only: the bug cannot be reproduced, the investigation finds two or more plausible fixes with different behavior, fix rounds run out, or a rebase conflict.
-   - b. Those, plus any fix that needs a spec (not small enough to skip spec).
+1. What happens to the `/clear` line? Since spec, critic, execute and gate run in a step agent, the driver's context stays small, so the line no longer earns a place at every stop.
+   - a. Drop it at every stop. Print one reworded line after close only: "This run is done — `/clear` before starting the next one."
+   - b. a, and also keep it at the review wait, the one stop that follows a long driver turn.
+   - c. Drop it everywhere.
+2. What shape do the updates take?
+   - a. One or two plain sentences per step, from the team ("we"): what got done, anything that went differently than planned, what is next.
+   - b. a, but silent for a step that passed with nothing notable, so updates appear only when something is worth knowing.
+   - c. a, and every stop is a short brief: done so far, what we need from you, what happens after you answer.
