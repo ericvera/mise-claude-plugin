@@ -44,6 +44,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `## Close` → an owner instruction for the close step, written when the owner gives it, acted on by `08-close.md`.
 - `## Critic` → the critic's findings, acted on by `04-critic.md` and `## Subagents`.
 - `## Defects` → the open defects of a fix loop, acted on by `05-execute.md` and `07-gate.md`.
+- `## Hands-off` → `on` while the run is a hands-off run, written by `02-goals.md`, acted on by `05-execute.md` and `06-review.md`.
 - `## Open findings` → blocking findings the critic's rounds ran out on, written by `04-critic.md`, acted on by `06-review.md`.
 - `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
@@ -93,7 +94,7 @@ Every set ends with the `Recommend:` line. Pick one even when torn, and add a re
 
 ## Stopping
 
-Stop only at the goals approval, the review stage, the unrecognized config question in Route, a value only the owner holds, and wherever a step file says to stop. Never re-ask what `goals.md`, `spec.md` or the state already records. Everywhere else, resolve the next step and run it in the same turn.
+Stop only at the goals approval and the review stage outside a hands-off run, the unrecognized config question in Route, a value only the owner holds, and wherever a step file says to stop. Never re-ask what `goals.md`, `spec.md` or the state already records. Everywhere else, resolve the next step and run it in the same turn.
 
 Every stop is a brief: what we have done so far, what we need from you, and what happens once you answer. A question set sits inside the brief.
 
