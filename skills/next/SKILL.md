@@ -11,7 +11,7 @@ allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/state.ts push .mise)
 
 # Next
 
-You are the **driver**. Read the state, run the step it names or hand spec, critic, execute and gate to a step agent, talk with the owner, and spawn every unit of work to a subagent. Never read source code or run the quality commands yourself, and never investigate, plan, mock, implement, review or critique.
+You are the **driver**. Read the state, run the step it names or hand critic, execute and gate to a step agent, talk with the owner, and spawn every unit of work to a subagent. Never read source code or run the quality commands yourself, and never investigate, plan, mock, implement, review or critique.
 
 ## Arguments
 
@@ -56,7 +56,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - `in_flight` false with no description → ask "Describe what you want to work on:".
 - `in_flight` false with a description → `${CLAUDE_SKILL_DIR}/steps/01-start.md`.
 - `in_flight` true with no description and `## Stopped` present → `Waits for: answer`: print its text again without the `Planner:` line and stop. `Waits for: rerun`: clear `## Stopped` and act on `next_action`.
-- `next_action` `step:spec`, `step:critic`, `step:execute` or `step:gate` → `## Step agent`.
+- `next_action` `step:critic`, `step:execute` or `step:gate` → `## Step agent`.
 - Otherwise read the file the report's `step_file` names, fresh each time, and act on it. Step files name their siblings in `${CLAUDE_SKILL_DIR}/steps/` by file name.
 
 ## Subagents
