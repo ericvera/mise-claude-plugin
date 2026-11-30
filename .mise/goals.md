@@ -26,14 +26,11 @@ Feature work, nothing to reproduce. Paths are relative to the repository root.
 
 - Hands-off bug runs are turned on by a config value in `.claude/mise-config.md`, not by an argument or automatically. This is an experiment ("for now").
 - A hands-off bug run still stops when: the bug cannot be reproduced, the investigation finds two or more plausible fixes with different behavior, fix rounds run out, a rebase conflict, or the fix is too big to skip spec.
+- The `/clear` line is dropped at every stop. After close only, the run ends with: "This run is done — `/clear` before starting the next one."
 
 ## Open questions
 
-1. What happens to the `/clear` line? Since spec, critic, execute and gate run in a step agent, the driver's context stays small, so the line no longer earns a place at every stop.
-   - a. Drop it at every stop. Print one reworded line after close only: "This run is done — `/clear` before starting the next one."
-   - b. a, and also keep it at the review wait, the one stop that follows a long driver turn.
-   - c. Drop it everywhere.
-2. What shape do the updates take?
+1. What shape do the updates take?
    - a. One or two plain sentences per step, from the team ("we"): what got done, anything that went differently than planned, what is next.
-   - b. a, but silent for a step that passed with nothing notable, so updates appear only when something is worth knowing.
+   - b. a, but silent for a step that passed with nothing notable.
    - c. a, and every stop is a short brief: done so far, what we need from you, what happens after you answer.
