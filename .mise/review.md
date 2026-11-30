@@ -6,8 +6,12 @@
 - 01_02 (4f9fd7d): new optional config section `## Hands-off` holding `- Bug fixes`. With it set, a bug fix on a `fix/<slug>` branch approves its own goals and ends review itself, running to the pull request. Verify: read the Config shape in `skills/next/setup.md`, `## Driver record` in `SKILL.md`, and `02-goals.md`, `05-execute.md`, `06-review.md` in `skills/next/steps/`.
 - 01_03 (1d6797c): `README.md` names `## Hands-off` and the changed waits, and the version is 3.2.0. Verify: read `README.md` `## Configuration` and `## How it works`, and `.claude-plugin/plugin.json`.
 - 01_04 (69f6290): for a bug fix, the investigator also reports each plausible fix that behaves differently. Verify: read `agents/investigator.md:14`.
+- 02_01 (521db21): the driver runs the spec step itself; the step agent runs only critic, execute and gate. Verify: read the role line and `## Route` in `skills/next/SKILL.md`, and `README.md:3`.
+- 03_01 (95f524c): `mark execute done` refuses when the last fix round or amendment committed nothing outside `.mise`, and `report` no longer returns `amendments`, `tasks.done` or `tasks.remaining`. Verify: `yarn test` (47 pass, two new regression tests), and read the guard in `skills/next/scripts/state.ts`.
+- 03_02 (a045e25): `.mise` is committed only at stops, at step boundaries and before the gate's rebase and close. The rule is stated once, in `SKILL.md`. Verify: read `## State` in `SKILL.md`, `agents/step.md`, and the resume wording in `README.md`.
+- 03_03 (54b948d): repeated prose cut, the gate's `## Defects` record dropped, the unrecognized-config question dropped. Verify: read `## Route`, `## Subagents` and `## Stopping` in `SKILL.md`, `steps/amendments.md`, `steps/04-critic.md`, `steps/07-gate.md`, and `README.md`.
 
-Check and Unit tests passed at the baseline (45/45). The change is instruction files only, so no test exercises it. `skills/next/scripts/state.ts` is unchanged: the driver marks goals and review done itself.
+Check and Unit tests passed at the baseline (45/45) and after the last tasks (47/47). Apart from 03_01, the change is instruction files, which no test exercises. Hands-off needed no `state.ts` change: the driver marks goals and review done itself.
 
 ## Open assumptions
 
@@ -30,4 +34,5 @@ None blocking. Minor, not fixed:
 
 ## Amendments
 
-None.
+- 2026-11-30 The driver runs the spec step itself — the spec step only spawns one planner, so a step agent costs far more than the driver context it saves — tasks: 02_01
+- 2026-11-30 Six simplifications from an audit: the dead `mark execute done` guard, commits only at stops and step boundaries, unread report fields, repeated prose, the gate's `## Defects` record, the unrecognized-config question — tasks: 03_01, 03_02, 03_03
