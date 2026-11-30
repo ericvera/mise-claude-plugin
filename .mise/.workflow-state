@@ -15,5 +15,11 @@
   "fix_rounds": 0,
   "critic_rounds": 1,
   "gate_repairs": 0,
-  "gate_passed": null
+  "gate_passed": {
+    "head": "e1477b93ca7c88899eecf467dfb40cc6548fc5bb",
+    "commands": [
+      "Check",
+      "Unit tests"
+    ]
+  }
 }
