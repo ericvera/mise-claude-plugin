@@ -53,6 +53,8 @@ none
 | 01_02_code_reviewer_agent.md     | Adds the `code-reviewer` agent and the `## Code review` config section                          | `agents/code-reviewer.md`, `skills/next/setup.md`                               |
 | 01_03_wire_execute_round.md      | Runs the lenses and the optional pass each round, fixes minor findings, carries open ones to review | `skills/next/steps/05-execute.md`, `skills/next/SKILL.md`, `skills/next/steps/06-review.md` |
 | 01_04_readme_and_version.md      | Updates README for the new config section and execute behavior, bumps the plugin version        | `README.md`, `.claude-plugin/plugin.json`                                       |
+| 02_01_simplifier_agent.md        | Adds the `simplifier` agent and the `## Simplify` config section                                | `agents/simplifier.md`, `skills/next/setup.md`                                  |
+| 02_02_wire_simplify.md           | Runs `simplify` once before the first checks round, keeps its summary for `review.md`, updates README | `skills/next/steps/05-execute.md`, `skills/next/SKILL.md`, `skills/next/steps/06-review.md`, `README.md` |
 
 ## Amendments
 
