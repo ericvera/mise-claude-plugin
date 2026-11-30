@@ -32,7 +32,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 - Needs Node 24+. A missing or older `node`, or an `{error}` about the state file, → relay it and stop. Any other `{error}` names what must hold first. Make that hold and retry once, then relay it and stop.
 - The step files' `mark .mise …`, `push .mise` and every other `<command> .mise` are this same script, run from the repository root as `node ${CLAUDE_SKILL_DIR}/scripts/state.ts <command> .mise …`.
-- Re-run it after every `mark` and `critic`, finished task, fix round, amendment and planner, and act on the new `next_action` in the same turn.
+- Re-run it after every state command and every subagent, and act on the new `next_action` in the same turn.
 - Never read, write or repair `.mise/.workflow-state` by hand.
 - Commit `.mise`, when it has changes, with subject `mise: <what happened>`, after every `mark`, before every stop, and before `07-gate.md` `## Rebase`.
 - Delete `.mise` only in the close step.
@@ -43,14 +43,12 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 - `## Close` → an owner instruction for the close step, written when the owner gives it, acted on by `08-close.md`.
 - `## Critic` → the critic's findings, acted on by `04-critic.md` and `## Subagents`.
-- `## Defects` → the open defects of a fix loop, acted on by `05-execute.md` and `07-gate.md`.
+- `## Defects` → the open defects of a fix loop, acted on by `05-execute.md`.
 - `## Hands-off` → `on` while the run is a hands-off run, written by `02-goals.md`, acted on by `05-execute.md` and `06-review.md`.
 - `## Open findings` → blocking findings the critic's rounds ran out on, written by `04-critic.md`, acted on by `06-review.md`.
 - `## Stopped` → where the run waits for the owner, written by `## Stopping` and acted on by `## Route`.
 
 ## Route
-
-`in_flight` false and any `##` section, or any line outside the title and sections, in `.claude/mise-config.md` that `${CLAUDE_SKILL_DIR}/setup.md`'s Config shape does not define → before routing, ask one question that lists them verbatim, says mise does not read them, and offers a. remove them (recommended) and b. keep them. A description that answers this question is that answer, not new work. Once it is answered, skip this check for the rest of the conversation. On remove, delete them from `.claude/mise-config.md` without committing, and include that edit in Start's commit. On either answer, route the description the invocation that raised the question gave, or ask "Describe what you want to work on:" when it gave none.
 
 - `in_flight` true with a description → it is the owner's reply to where the run stopped, the text under `## Stopped` when present. Handle it once, in the step `next_action` names. A description that is new work rather than a reply → "Work is already in flight on this branch — finish it, or start new work on a fresh branch." Stop.
 - `in_flight` false with no description → ask "Describe what you want to work on:".
@@ -61,7 +59,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 
 ## Subagents
 
-Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → handle them by `02-goals.md` items 3–4, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, once the answers are folded in, spawn a new `planner` from the `Planner:` line, `Findings:` from `## Critic`.
+Every unit of work is an Agent call with `subagent_type` `mise:<agent>`, the agent one of `investigator`, `mock`, `planner`, `critic`, `implementer`, `reviewer` or `runner`, and a prompt naming nothing but what that agent's description lists, each path absolute. Keep what it reports. Never pull its sources into your own context. A planner's `Questions:` report → handle them by `02-goals.md` items 3–4, ending `## Stopped` with an unprinted line `Planner: <prompt>`, the prompt one of `Amendment: <text>`, `Single task: <id>`, `Findings:` or `none`. On the reply, once the answers are folded in, spawn a new `planner` from the `Planner:` line, `Findings:` from `## Critic`. A re-spawned planner's report stands in for the report of the planner it replaces.
 
 A diff goes out as the report's `checks`. Each slice goes to the subagents `05-execute.md` names, each subagent named the `range` and its own `files N–M` slice. Task files past 20 go out in batches of 20, each critic named the paths in its batch. You merge their reports and open none of the files.
 
@@ -94,10 +92,8 @@ Every set ends with the `Recommend:` line. Pick one even when torn, and add a re
 
 ## Stopping
 
-Stop only at the goals approval and the review stage outside a hands-off run, the unrecognized config question in Route, a value only the owner holds, and wherever a step file says to stop. Never re-ask what `goals.md`, `spec.md` or the state already records. Everywhere else, resolve the next step and run it in the same turn.
+Stop only at the goals approval and the review stage outside a hands-off run, a value only the owner holds, and wherever a step file says to stop. Never re-ask what `goals.md`, `spec.md` or the state already records. Everywhere else, resolve the next step and run it in the same turn.
 
 Every stop is a brief: what we have done so far, what we need from you, and what happens once you answer. A question set sits inside the brief.
 
 Before any stop while a run is in flight, other than the goals approval and the review wait's summary, write the brief under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections are such stops. Clear `## Stopped` once the reply is handled.
-
-Stops in the start step write no `## Stopped`.
