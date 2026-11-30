@@ -6,4 +6,4 @@ An owner statement that changes a decision already recorded in `goals.md` or `sp
 - <date> <what changed> — <why> — tasks: <new or affected ids>
 ```
 
-Then re-answer the skip conditions in `02-goals.md`. A skipped step whose condition no longer holds → `unskip .mise <step>`. Unless the spec step was just unskipped (its planner writes them), spawn a `planner` with the amendment as `Amendment:` to write its task files. Once it reports without `Questions:`, `amend .mise`, adding `--critic` when there is a spec and the planner reports a `## Hard-to-undo` item it wrote. Nothing is re-approved.
+Then re-answer the skip conditions in `02-goals.md`. A skipped step whose condition no longer holds → `unskip .mise <step>`, and on unskipping spec clear `## Hands-off` in `driver.md`. Unless the spec step was just unskipped (its planner writes them), spawn a `planner` with the amendment as `Amendment:` to write its task files. Once it reports without `Questions:`, `amend .mise`, adding `--critic` when there is a spec and the planner reports a `## Hard-to-undo` item it wrote. Nothing is re-approved.

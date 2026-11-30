@@ -5,14 +5,16 @@
 // directly as `node state.ts <cmd>`.
 // A state file that breaks the schema is an error, never rebuilt by inference.
 //
-// Every command's output stays small, with counts, one next task file and one
-// slice per 20 files of diff, because the driver re-runs `report` at every
+// Every command's output stays small, with one next task file and one slice
+// per 20 files of diff, because the driver re-runs `report` at every
 // step and keeps each result in its context.
 //
 // Commands (each prints JSON to stdout, and a failure prints {error} and exits 1):
 //   report <dir> [--write]   in_flight, next_action, step_file, base, tasks, checks,
 //                            critic, gate. --write initializes a fresh state file
 //   mark <dir> <step> done|skipped
+//   mark <dir> execute done --accept   the owner accepts what the fix rounds
+//                            left unfixed
 //   unskip <dir> <step>      a skipped step runs after all
 //   fix <dir>                spends a fix round, so the next checks cover its commits
 //   critic <dir>             spends a critic round
@@ -472,7 +474,9 @@ function report(dir: string, rest: string[]): object {
 }
 
 function mark(dir: string, rest: string[]): object {
-  const [step, value] = rest
+  const [step, value, ...flags] = rest
+  const accept =
+    step === "execute" && value === "done" && flags[0] === "--accept"
 
   if (!STEPS.includes(step))
     fail(`expected a step (${STEPS.join(", ")}), got ${str(step)}`)
@@ -483,7 +487,8 @@ function mark(dir: string, rest: string[]): object {
   if (NEVER_SKIPPED.includes(step) && value === "skipped")
     fail(`${step} is never skipped`)
 
-  if (rest.length > 2) fail("usage: state.ts mark .mise <step> done|skipped")
+  if (flags.length > (accept ? 1 : 0))
+    fail("usage: state.ts mark .mise <step> done|skipped [--accept]")
 
   const { state } = loadState(dir)
 
@@ -495,16 +500,16 @@ function mark(dir: string, rest: string[]): object {
   if (step === "execute" && remaining.length)
     fail(`execute has ${remaining.length} task(s) left, next ${remaining[0]}`)
 
-  // A fix round or amendment that has committed nothing outside .mise has not
-  // run yet.
+  // A fix round that has committed nothing outside .mise has not run yet,
+  // unless the owner accepts what it left. An amendment's task may need no
+  // change outside .mise, so only its remaining tasks hold execute open.
   if (
     step === "execute" &&
-    state.checks_from &&
+    !accept &&
+    state.fix_rounds > 0 &&
     checks(dir, state).slices.length === 0
   )
-    fail(
-      "the last fix round or amendment has committed nothing outside .mise yet",
-    )
+    fail("the last fix round has committed nothing outside .mise yet")
 
   writeState(dir, state)
 

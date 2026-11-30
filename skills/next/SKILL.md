@@ -34,7 +34,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/state.ts report .mise
 - The step files' `mark .mise …`, `push .mise` and every other `<command> .mise` are this same script, run from the repository root as `node ${CLAUDE_SKILL_DIR}/scripts/state.ts <command> .mise …`.
 - Re-run it after every state command and every subagent, and act on the new `next_action` in the same turn.
 - Never read, write or repair `.mise/.workflow-state` by hand.
-- Commit `.mise`, when it has changes, with subject `mise: <what happened>`, after every `mark`, before every stop, and before `07-gate.md` `## Rebase`.
+- Commit `.mise`, when it has changes, with subject `mise: <what happened>`, after every `mark`, before every stop outside the start step, and before `07-gate.md` `## Rebase`.
 - Delete `.mise` only in the close step.
 
 ## Driver record
@@ -96,4 +96,4 @@ Stop only at the goals approval and the review stage outside a hands-off run, a 
 
 Every stop is a brief: what we have done so far, what we need from you, and what happens once you answer. A question set sits inside the brief.
 
-Before any stop while a run is in flight, other than the goals approval and the review wait's summary, write the brief under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections are such stops. Clear `## Stopped` once the reply is handled.
+Before any stop while a run is in flight, other than a stop in the start step, the goals approval and the review wait's summary, write the brief under `## Stopped`, under a first line `Waits for: rerun` when the stop asks the owner to act outside the run and then run `/mise:next`, else `Waits for: answer`. The review step's offers and objections are such stops. Clear `## Stopped` once the reply is handled.

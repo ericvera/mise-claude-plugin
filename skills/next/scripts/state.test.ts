@@ -649,7 +649,7 @@ test("mark: a fix round that committed only .mise has not run yet", () => {
   ok("mark", dir, "execute", "done")
 })
 
-test("mark: an amendment that committed only .mise has not run yet", () => {
+test("mark: an amendment whose task changed only .mise closes execute", () => {
   const dir = started()
   noSpec(dir)
   commit(dir, sources(3))
@@ -659,13 +659,31 @@ test("mark: an amendment that committed only .mise has not run yet", () => {
   ok("amend", dir)
   place(dir, { "tasks/01_02_copy.md": "# task" })
   commitMise(dir)
+  assert.match(fails("mark", dir, "execute", "done").error, /task\(s\) left/)
+
   markDone(dir, "01_02_copy.md")
-
-  assert.match(fails("mark", dir, "execute", "done").error, /committed nothing/)
-
-  commit(dir, sources(2, "copy"))
   commitMise(dir)
   ok("mark", dir, "execute", "done")
+})
+
+test("mark: the owner accepts what an empty last fix round left", () => {
+  const dir = started()
+  noSpec(dir)
+  commit(dir, sources(3))
+  markDone(dir, "01_01_fix.md")
+  ok("fix", dir)
+  commit(dir, { "src/01.ts": "export const n = 0\n" })
+  ok("fix", dir)
+  commitMise(dir)
+
+  assert.match(fails("mark", dir, "execute", "done").error, /committed nothing/)
+  fails("mark", dir, "execute", "skipped", "--accept")
+  fails("mark", dir, "goals", "done", "--accept")
+  fails("mark", dir, "execute", "done", "--force")
+  fails("mark", dir, "execute", "done", "--accept", "extra")
+
+  ok("mark", dir, "execute", "done", "--accept")
+  assert.equal(state(dir).steps.execute, "done")
 })
 
 test("amend: its checks cover only its commits, with fresh fix rounds", () => {
