@@ -29,3 +29,8 @@ Not a bug fix; nothing to reproduce. Paths are under the repository root.
 3. Do quality and simplification findings, excluded today, come in?
    - a. No
    - b. Yes, as minor findings only, never blocking
+
+## Decisions
+
+- The fix-round cap stays at 2 and is not configurable (owner, 4a).
+- Questions 1–3 are unconfirmed; the owner asked to see 1a, 2b, 3b.
