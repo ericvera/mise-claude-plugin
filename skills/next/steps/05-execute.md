@@ -4,8 +4,12 @@ Before the run's first task, spawn a `runner` on the config's `Check` and `Unit 
 
 When the report has `checks` with slices: first, when the config has `## Simplify` and `driver.md` has none, spawn one `simplifier` named the `range`, write its report under `## Simplify`, and print it with the step's update. Then spawn the round all at once: one `reviewer` per slice, and when `first_round` is true also one `coverage` per slice and one `code-reviewer` named the `range` when the config has `## Code review`. A `code-review skipped:` or `code-review unavailable:` report counts as `none`. Print its line with the step's update.
 
-Merge every finding, keeping a finding with the same `file:line` and problem once, as blocking when either copy is. Open means the merged findings plus the defects the last fix round left unfixed in `driver.md` `## Defects`. Then, first match wins:
+Merge every finding, keeping a finding with the same `file:line` and problem once, as blocking when either copy is. Open means the merged findings plus the defects the last fix round left unfixed in `driver.md` `## Defects`. Then:
 
-- Nothing open is blocking, and nothing open is minor or `first_round` is false → add the open minor ones to `## Minor findings`, clear `## Defects`, then `mark .mise execute done`, with `--accept` when `checks` has no slices.
-- `fix_rounds_left` above 0 → replace `## Defects` with everything open, each with its tag, then `fix .mise`, then one implementer with that list as `Defects:` (and `Fix scope:`). Once it reports, replace `## Defects` with the defects it left unfixed, then the next round when the list it got had a blocking defect, else the first rule with no round, where only what `## Defects` now holds is open.
-- No fix round left → add the open minor ones to `## Minor findings`, replace `## Defects` with the open blocking ones, then stop, surfacing them. Handle the owner's reply as review feedback, by `06-review.md`, and once they accept what is left, clear `## Defects` and `mark .mise execute done --accept`.
+- Nothing open → clear `## Defects`, then `mark .mise execute done`, with `--accept` when `checks` has no slices.
+- Only minor ones open:
+  - `first_round` true → replace `## Defects` with everything open, each with its tag, then `fix .mise`, then one implementer with that list as `Defects:` (and `Fix scope:`). Once it reports, with no further round, add what it left unfixed to `## Minor findings` and finish as when nothing is open.
+  - `first_round` false → add them to `## Minor findings` and finish as when nothing is open.
+- A blocking one open:
+  - `fix_rounds_left` above 0 → replace `## Defects` with everything open, each with its tag, then `fix .mise`, then one implementer with that list as `Defects:` (and `Fix scope:`). Once it reports, replace `## Defects` with the defects it left unfixed, then run the next round.
+  - No fix round left → add the open minor ones to `## Minor findings`, replace `## Defects` with the open blocking ones, then stop, surfacing them. Handle the owner's reply as review feedback, by `06-review.md`, and once they accept what is left, clear `## Defects` and `mark .mise execute done --accept`.

@@ -18,7 +18,7 @@ Report only:
 - bugs, security holes (injection, XSS, hardcoded secrets), leftover debug code
 - **Guides** entries in the task that the diff does not follow
 - any break of an entry in `.claude/common-oversights.md`, quoting the entry, always **blocking**
-- quality and simplification points in non-test code (duplication, dead code, needless complexity, unclear naming), always **minor**
+- quality and simplification points (duplication, dead code, needless complexity, unclear naming), always **minor**
 
 Report no other convention and no cosmetic nit (formatting, wording, style a formatter or linter owns).
 

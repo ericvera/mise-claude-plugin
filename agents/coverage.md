@@ -17,7 +17,6 @@ Report only:
 - missing test coverage that the task's **Verification** does not excuse
 - on the first slice of a range starting at `origin/` (the whole branch), whatever the goals or the spec say must no longer exist (code, flags, files, config entries, docs) that a grep by name still finds
 - on that same first slice, instruction and config files the range's diff never touched that this change makes wrong (`CLAUDE.md`, the mise config, README files, docs under `docs/` or named in Skills & guides), reading at most 20, the ones whose subject this change touches, and quoting the sentence that is now false
-- quality and simplification points in test files (duplication, dead code, needless complexity, unclear naming), always **minor**
 
 Report no cosmetic nit (formatting, wording, style a formatter or linter owns).
 
