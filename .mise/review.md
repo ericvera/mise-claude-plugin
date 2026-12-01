@@ -13,6 +13,7 @@
 - 03_01: `checks` in `skills/next/scripts/state.ts` gains `first_round`, true until a fix round has run in this checks loop, derived from existing state with no schema change. Verify: `yarn test`; read the new cases in `state.test.ts`.
 - 03_02: `05-execute.md` runs `coverage` and `code-reviewer` in the first round only, later rounds spawn `reviewer` alone, and a fix round is re-reviewed only when its list had a blocking defect. Verify: walk the three rules for minor-only first round, blocking first round, and blocking with no fix round left.
 - Fix 1318763: the second rule now says only what `## Defects` holds is open after a fix round that is not re-reviewed.
+- Fix 93e812c (owner feedback): the loop in `05-execute.md` is rewritten as three cases keyed on what is open, behavior unchanged; quality and simplification points now come from `reviewer` alone, for every file in its slice, and `coverage` no longer reports them.
 
 ## Open assumptions
 
