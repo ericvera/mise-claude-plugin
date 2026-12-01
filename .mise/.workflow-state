@@ -8,12 +8,18 @@
     "critic": "done",
     "execute": "done",
     "review": "done",
-    "gate": null
+    "gate": "done"
   },
   "amendments": 2,
   "checks_from": "661a64588f7aef3159046f79b9971049aaf213bd",
   "fix_rounds": 0,
   "critic_rounds": 0,
   "gate_repairs": 0,
-  "gate_passed": null
+  "gate_passed": {
+    "head": "93e812cae55311327f2f9c0320d7a4577abac36b",
+    "commands": [
+      "Check",
+      "Unit tests"
+    ]
+  }
 }
