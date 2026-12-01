@@ -24,6 +24,14 @@ The file holds values only, never this file's prose, because every step and ever
 
 - ui-verify (skill, required): after any UI change, before reporting done
 
+## Code review
+
+- high
+
+## Simplify
+
+- on
+
 ## Hands-off
 
 - Bug fixes
@@ -41,6 +49,8 @@ Optional. Omit what does not apply. A body is inline values or a pointer to a pr
 
 - **Mock conditions** holds bulleted conditions deciding whether the goals step builds a mock.
 - **Skills & guides** holds one entry per line, `name-or-path (skill|doc[, required]): when to use`. `required` means it must never be bypassed.
+- **Code review** holds one effort level, `low`, `medium`, `high` or `xhigh`, at which the execute step runs the built-in `code-review` skill alongside the reviewers.
+- **Simplify** holds `on` to have the execute step run the built-in `simplify` skill once over the branch's changes before the reviewers. An experiment.
 - **Hands-off** holds `Bug fixes` to run bug fixes without waiting at the goals approval or review. An experiment.
 - **Cleanup** holds the steps or command that `/mise:next cleanup` carries out after close to close out the worktree.
 

@@ -553,6 +553,7 @@ test("report: tasks added after execute closed reopen it without amend", () => {
     range: `${at}..HEAD`,
     slices: ["1–1"],
     fix_rounds_left: 2,
+    first_round: true,
   })
 
   // The amend that follows keeps the range the reopen set.
@@ -584,6 +585,17 @@ test("amend: while execute is open, the round under way takes the new tasks", ()
   assert.equal(state(dir).checks_from, null)
 })
 
+test("amend: while execute is open, a fix round already run still counts", () => {
+  const dir = started()
+  noSpec(dir)
+  commit(dir, sources(2))
+  markDone(dir, "01_01_fix.md")
+  ok("fix", dir)
+
+  ok("amend", dir)
+  assert.equal(ok("report", dir).checks.first_round, false)
+})
+
 // --- checks and fix rounds -----------------------------------------------------
 
 test("report: checks slice the branch diff once no task is left", () => {
@@ -601,6 +613,7 @@ test("report: checks slice the branch diff once no task is left", () => {
     range: "origin/main...HEAD",
     slices: ["1–20", "21–25"],
     fix_rounds_left: 2,
+    first_round: true,
   })
 
   ok("mark", dir, "execute", "done")
@@ -623,6 +636,7 @@ test("fix: each round's checks cover only its commits, two rounds at most", () =
     range: `${first}..HEAD`,
     slices: [],
     fix_rounds_left: 1,
+    first_round: false,
   })
 
   commit(dir, { "src/01.ts": "export const n = 0\n" })
@@ -686,7 +700,7 @@ test("mark: the owner accepts what an empty last fix round left", () => {
   assert.equal(state(dir).steps.execute, "done")
 })
 
-test("amend: its checks cover only its commits, with fresh fix rounds", () => {
+test("amend: its checks cover only its commits, with a fresh first round", () => {
   const dir = started()
   noSpec(dir)
   commit(dir, sources(3))
@@ -705,6 +719,7 @@ test("amend: its checks cover only its commits, with fresh fix rounds", () => {
     range: `${at}..HEAD`,
     slices: ["1–2"],
     fix_rounds_left: 2,
+    first_round: true,
   })
 })
 
